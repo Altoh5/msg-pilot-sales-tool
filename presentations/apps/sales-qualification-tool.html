@@ -460,6 +460,19 @@ function questionCard(q, idx) {
 }
 
 function roiCalculator(ind) {
+  // Infer hours from Q3 score (index 2 — the "hours" question) if answered
+  const hoursScore = S.scores[2];
+  if (hoursScore !== undefined && S.hoursPerMonth === 40) {
+    // Map score levels to reasonable hour estimates per industry
+    const hourMaps = { 0: 8, 1: 15, 2: 40, 3: 80 };
+    S.hoursPerMonth = hourMaps[hoursScore] || 40;
+  }
+  // Infer rate from Q3 for professional services (lawyer rates)
+  const rateScore = S.scores[2];
+  if (S.industry === 'professional_services' && rateScore !== undefined && S.hourlyRate === 35) {
+    S.hourlyRate = [25, 50, 100, 200][rateScore] || 35;
+  }
+
   const m = S.hoursPerMonth * S.hourlyRate;
   const a = m * 12;
   const roi = Math.round(((a * 0.7) - 1500) / 1500 * 100);
@@ -469,15 +482,15 @@ function roiCalculator(ind) {
       <div class="text-lg font-semibold" style="font-family:'DM Serif Display',serif">Problem Calculator</div>
       <div class="px-2 py-0.5 rounded text-xs font-medium" style="background:rgba(249,115,22,0.12);color:#fb923c">Do this LIVE on the call</div>
     </div>
-    <p class="text-xs mb-6" style="color:var(--text-muted)">Fill in their numbers as they answer — the ROI sells itself</p>
+    <p class="text-xs mb-6" style="color:var(--text-muted)">Pre-filled from your answers — adjust with their actual numbers live on the call</p>
     <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-6">
       <div>
         <label class="text-xs block mb-2" style="color:var(--text-muted)">Hours on this task / month</label>
-        <input type="number" id="inp-hours" value="${S.hoursPerMonth}" onchange="calcUpdate()">
+        <input type="number" id="inp-hours" value="${S.hoursPerMonth}" oninput="calcUpdate()" onchange="calcUpdate()">
       </div>
       <div>
         <label class="text-xs block mb-2" style="color:var(--text-muted)">Hourly cost (SGD)</label>
-        <input type="number" id="inp-rate" value="${S.hourlyRate}" onchange="calcUpdate()">
+        <input type="number" id="inp-rate" value="${S.hourlyRate}" oninput="calcUpdate()" onchange="calcUpdate()">
       </div>
       <div class="flex flex-col justify-end pb-1">
         <div class="text-xs mb-1" style="color:var(--text-muted)">Monthly waste</div>
@@ -682,7 +695,7 @@ function pageTips() {
 }
 
 // ==================== ACTIONS ====================
-function pickIndustry(k) { S.industry=k; S.scores={}; S.step=0; S.showResults=false; renderMain(); }
+function pickIndustry(k) { S.industry=k; S.scores={}; S.step=0; S.showResults=false; S.hoursPerMonth=40; S.hourlyRate=35; renderMain(); }
 function score(idx,val) { S.scores[idx]=val; renderMain(); }
 function wizNext(ts) { if(S.step<ts-1){S.step++;S.showResults=false;renderMain();} }
 function wizPrev() { if(S.step>0){S.step--;S.showResults=false;renderMain();} }
