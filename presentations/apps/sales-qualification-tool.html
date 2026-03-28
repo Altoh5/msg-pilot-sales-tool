@@ -434,20 +434,14 @@ function pageQualify() {
 
 function wizardSection(ind) {
   const totalQ = ind.questions.length;
-  const qSteps = Math.ceil(totalQ / 2);
-  const totalSteps = qSteps + 1;
-  const isROI = S.step >= qSteps;
+  const totalSteps = Math.ceil(totalQ / 2);
+  const isLastStep = S.step >= totalSteps - 1;
   const totalScore = Object.values(S.scores).reduce((a,b)=>a+b, 0);
   const maxScore = totalQ * 3;
   const answered = Object.keys(S.scores).length;
 
-  let content = '';
-  if (!isROI) {
-    const qi = S.step * 2;
-    content = ind.questions.slice(qi, qi + 2).map((q, j) => questionCard(q, qi + j)).join('');
-  } else {
-    content = roiCalculator(ind);
-  }
+  const qi = S.step * 2;
+  const content = ind.questions.slice(qi, qi + 2).map((q, j) => questionCard(q, qi + j)).join('');
 
   return `
   <div class="card p-6 mb-6">
@@ -469,13 +463,13 @@ function wizardSection(ind) {
       <button onclick="wizPrev()" class="px-5 py-2.5 rounded-lg text-sm font-medium transition" style="${S.step===0?'opacity:0.25;cursor:not-allowed;color:var(--text-muted)':'color:var(--text-secondary);border:1px solid var(--border-subtle)'}">
         ← Back
       </button>
-      ${!isROI ? `
+      ${!isLastStep ? `
         <button onclick="wizNext(${totalSteps})" class="px-6 py-2.5 rounded-lg text-sm font-semibold text-white transition" style="background:var(--accent)">
           Continue →
         </button>
       ` : `
         <button onclick="showResult()" class="px-6 py-2.5 rounded-lg text-sm font-bold text-white transition" style="background:linear-gradient(135deg,#ea580c,#f97316)">
-          Get Qualification Result
+          Get Qualification Result →
         </button>
       `}
     </div>
@@ -502,40 +496,6 @@ function questionCard(q, idx) {
 }
 
 function roiCalculator(ind) {
-  // ALWAYS infer hours from Q3 score (index 2 — the "hours/effort" question)
-  const hoursScore = S.scores[2];
-  const hourMaps = {
-    manufacturing:          { 0: 8, 1: 20, 2: 50, 3: 80 },
-    professional_services:  { 0: 5, 1: 15, 2: 40, 3: 70 },
-    healthcare:             { 0: 10, 1: 25, 2: 60, 3: 100 },
-    hr_recruitment:         { 0: 5, 1: 12, 2: 30, 3: 60 },
-    real_estate:            { 0: 4, 1: 10, 2: 25, 3: 50 },
-    general_sme:            { 0: 6, 1: 15, 2: 35, 3: 65 },
-    finance_accounting:     { 0: 8, 1: 20, 2: 50, 3: 90 },
-    supply_chain:           { 0: 8, 1: 18, 2: 45, 3: 75 }
-  };
-  const hMap = hourMaps[S.industry] || hourMaps.general_sme;
-  if (hoursScore !== undefined) {
-    S.hoursPerMonth = hMap[hoursScore];
-  }
-
-  // ALWAYS infer hourly rate from Q3 score — different rates per industry
-  const rateScore = S.scores[2];
-  const rateMaps = {
-    manufacturing:          { 0: 18, 1: 25, 2: 40, 3: 55 },
-    professional_services:  { 0: 25, 1: 50, 2: 100, 3: 200 },
-    healthcare:             { 0: 22, 1: 35, 2: 55, 3: 80 },
-    hr_recruitment:         { 0: 20, 1: 30, 2: 45, 3: 65 },
-    real_estate:            { 0: 20, 1: 35, 2: 55, 3: 85 },
-    general_sme:            { 0: 18, 1: 28, 2: 42, 3: 60 },
-    finance_accounting:     { 0: 22, 1: 38, 2: 60, 3: 90 },
-    supply_chain:           { 0: 18, 1: 28, 2: 42, 3: 58 }
-  };
-  const rMap = rateMaps[S.industry] || rateMaps.general_sme;
-  if (rateScore !== undefined) {
-    S.hourlyRate = rMap[rateScore];
-  }
-
   const m = S.hoursPerMonth * S.hourlyRate;
   const a = m * 12;
   const roi = Math.round(((a * 0.7) - 3000) / 3000 * 100);
@@ -728,6 +688,7 @@ function pageDashboard() {
   return `<div class="fade-in">
     <h1 class="text-3xl mb-8 tracking-tight">Dashboard — ${ind.icon} ${ind.name}</h1>
     ${resultSection ? `<div class="mb-8">${resultSection}</div>` : ''}
+    <div class="mb-8">${roiCalculator(ind)}</div>
     <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
       ${[[pct+'%','Score',pct>=75?'var(--jade)':pct>=50?'var(--accent)':'#ef4444'],['$'+aw.toLocaleString(),'Annual Waste','#ef4444'],['$'+sv.toLocaleString(),'Projected Savings','var(--jade)'],[Math.round((sv-3000)/3000*100)+'%','Year 1 ROI','var(--accent)']].map(([v,l,c])=>
         `<div class="card p-5 text-center"><div class="text-3xl font-bold" style="color:${c}">${v}</div><div class="text-xs mt-1" style="color:var(--text-muted)">${l}</div></div>`
@@ -863,7 +824,26 @@ function pickIndustry(k) { S.industry=k; S.scores={}; S.step=0; S.showResults=fa
 function score(idx,val) { S.scores[idx]=val; renderMain(); }
 function wizNext(ts) { if(S.step<ts-1){S.step++;S.showResults=false;renderMain();} }
 function wizPrev() { if(S.step>0){S.step--;S.showResults=false;renderMain();} }
-function showResult() { S.showResults=true; S.tab='dashboard'; renderTabs(); renderMain(); window.scrollTo({top:0,behavior:'smooth'}); }
+function showResult() { inferFromScores(); S.showResults=true; S.tab='dashboard'; renderTabs(); renderMain(); window.scrollTo({top:0,behavior:'smooth'}); }
+function inferFromScores() {
+  const hoursScore = S.scores[2];
+  const hourMaps = {
+    manufacturing:{ 0:8,1:20,2:50,3:80 }, professional_services:{ 0:5,1:15,2:40,3:70 },
+    healthcare:{ 0:10,1:25,2:60,3:100 }, hr_recruitment:{ 0:5,1:12,2:30,3:60 },
+    real_estate:{ 0:4,1:10,2:25,3:50 }, general_sme:{ 0:6,1:15,2:35,3:65 },
+    logistics:{ 0:8,1:18,2:45,3:75 }, education:{ 0:6,1:15,2:35,3:65 }
+  };
+  const rateMaps = {
+    manufacturing:{ 0:18,1:25,2:40,3:55 }, professional_services:{ 0:25,1:50,2:100,3:200 },
+    healthcare:{ 0:22,1:35,2:55,3:80 }, hr_recruitment:{ 0:20,1:30,2:45,3:65 },
+    real_estate:{ 0:20,1:35,2:55,3:85 }, general_sme:{ 0:18,1:28,2:42,3:60 },
+    logistics:{ 0:18,1:28,2:42,3:58 }, education:{ 0:18,1:28,2:42,3:58 }
+  };
+  const hMap = hourMaps[S.industry] || hourMaps.general_sme;
+  const rMap = rateMaps[S.industry] || rateMaps.general_sme;
+  if (hoursScore !== undefined) S.hoursPerMonth = hMap[hoursScore];
+  if (hoursScore !== undefined) S.hourlyRate = rMap[hoursScore];
+}
 function toggleCase(i) { S.expandedCase=S.expandedCase===i?null:i; renderMain(); }
 function calcUpdate() {
   S.hoursPerMonth=parseInt(document.getElementById('inp-hours')?.value)||0;
