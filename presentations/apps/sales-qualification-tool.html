@@ -687,7 +687,6 @@ function pageDashboard() {
   const resultSection = S.showResults ? resultCard(ind, ts, ms) : '';
   return `<div class="fade-in">
     <h1 class="text-3xl mb-8 tracking-tight">Dashboard — ${ind.icon} ${ind.name}</h1>
-    ${resultSection ? `<div class="mb-8">${resultSection}</div>` : ''}
     <div class="mb-8">${roiCalculator(ind)}</div>
     <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
       ${[[pct+'%','Score',pct>=75?'var(--jade)':pct>=50?'var(--accent)':'#ef4444'],['$'+aw.toLocaleString(),'Annual Waste','#ef4444'],['$'+sv.toLocaleString(),'Projected Savings','var(--jade)'],[Math.round((sv-3000)/3000*100)+'%','Year 1 ROI','var(--accent)']].map(([v,l,c])=>
@@ -708,6 +707,7 @@ function pageDashboard() {
         ).join('')}
       </div>
     </div>
+    ${resultSection ? `<div class="mt-8">${resultSection}</div>` : ''}
     <div class="card p-6 mt-6">
       <div class="text-xs font-semibold uppercase tracking-widest mb-4" style="color:var(--text-muted)">Available Workflows — ${ind.name}</div>
       <div class="grid grid-cols-2 md:grid-cols-3 gap-2">${ind.workflows.map(w=>`<div class="card-elevated rounded-lg px-3 py-2 text-sm" style="color:var(--text-secondary)">${w}</div>`).join('')}</div>
