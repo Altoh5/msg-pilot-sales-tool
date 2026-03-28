@@ -665,21 +665,26 @@ function resultCard(ind, totalScore, maxScore) {
             <!-- Objection handlers contextual -->
             <div class="text-xs font-semibold uppercase tracking-wider mt-5 mb-3" style="color:var(--text-muted)">If they push back</div>
             <div class="space-y-2">
-              ${(tier==='HOT' ? [
+              ${(()=>{
+                const mw = (S.hoursPerMonth*S.hourlyRate).toLocaleString();
+                const payback = Math.max(1,Math.ceil(3000/(S.hoursPerMonth*S.hourlyRate*0.7)));
+                const saved = Math.round(S.hoursPerMonth*0.7);
+                return (tier==='HOT' ? [
                 ['"Let me think about it."', '"I understand. But with the MSG grant covering 90%, the risk is minimal. What specifically are you weighing? I might be able to address it right now."'],
-                ['"We\'re too busy right now."', '"That\'s exactly why — you\'re spending ${S.hoursPerMonth} hours/month on this. The sooner we automate it, the sooner your team gets that time back."']
+                ['"We\'re too busy right now."', `"That's exactly why — you're spending ${S.hoursPerMonth} hours/month on this. The sooner we automate it, the sooner your team gets that time back."`]
               ] : tier==='WARM' ? [
-                ['"Too expensive."', '"Your out-of-pocket is $3,000. You told me you\'re spending $${(S.hoursPerMonth*S.hourlyRate).toLocaleString()}/month on this manually. The pilot pays for itself in ${Math.max(1,Math.ceil(3000/(S.hoursPerMonth*S.hourlyRate*0.7)))} months."'],
+                ['"Too expensive."', `"Your out-of-pocket is $3,000. You told me you're spending $${mw}/month on this manually. The pilot pays for itself in ${payback} months."`],
                 ['"Need to check with my boss."', '"Totally understand. What if I prepared a one-page ROI summary for them? I can also join a 10-minute call to answer their questions directly."']
               ] : [
                 ['"Not a priority right now."', '"Completely fair. Can I check back in Q3? The MSG grant has limited slots and I\'d hate for you to miss out when timing is right."'],
-                ['"We don\'t process enough documents."', '"Even at your current volume, the AI saves ${Math.round(S.hoursPerMonth*0.7)} hours/month. But more importantly — is there another department that processes more? I often find the real volume is somewhere unexpected."']
+                ['"We don\'t process enough documents."', `"Even at your current volume, the AI saves ${saved} hours/month. But more importantly — is there another department that processes more? I often find the real volume is somewhere unexpected."`]
               ]).map(([o,r]) => `
                 <div class="card-elevated p-3 rounded-xl">
                   <div class="text-sm font-medium mb-1" style="color:#ef4444">${o}</div>
                   <div class="text-sm italic" style="color:var(--jade)">${r}</div>
                 </div>
-              `).join('')}
+              `).join('');
+              })()}
             </div>
           </div>
         ` : ''}
