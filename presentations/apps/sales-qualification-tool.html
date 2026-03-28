@@ -689,8 +689,26 @@ function pageDashboard() {
     <h1 class="text-3xl mb-8 tracking-tight">Dashboard — ${ind.icon} ${ind.name}</h1>
     <div class="mb-8">${roiCalculator(ind)}</div>
     <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-      ${[[pct+'%','Score',pct>=75?'var(--jade)':pct>=50?'var(--accent)':'#ef4444'],['$'+aw.toLocaleString(),'Annual Waste','#ef4444'],['$'+sv.toLocaleString(),'Projected Savings','var(--jade)'],[Math.round((sv-3000)/3000*100)+'%','Year 1 ROI','var(--accent)']].map(([v,l,c])=>
-        `<div class="card p-5 text-center"><div class="text-3xl font-bold" style="color:${c}">${v}</div><div class="text-xs mt-1" style="color:var(--text-muted)">${l}</div></div>`
+      ${[
+        [pct+'%','Score',pct>=75?'var(--jade)':pct>=50?'var(--accent)':'#ef4444',
+          pct>=75 ? 'HOT prospect — high volume, high pain, ready to buy. Demo now and close same meeting.'
+          : pct>=50 ? 'WARM prospect — decent fit but needs nurturing. Send a Loom demo video, then book a live call within a week.'
+          : 'COLD prospect — low volume or low pain right now. Add to nurture list and re-qualify in 3 months.'],
+        ['$'+aw.toLocaleString(),'Annual Waste','#ef4444',
+          'How much this company burns per year on manual document processing. Calculated as: '+S.hoursPerMonth+' hrs/mo × $'+S.hourlyRate+'/hr × 12 months. Use this number on the call — it makes the pain tangible.'],
+        ['$'+sv.toLocaleString(),'Projected Savings','var(--jade)',
+          'What they save annually if AI handles 70% of the work. This is the value you\'re selling — not the software, the savings. Compare this to the $3,000 out-of-pocket cost.'],
+        [Math.round((sv-3000)/3000*100)+'%','Year 1 ROI','var(--accent)',
+          'Return on their $3,000 investment in year one. Formula: (annual savings − $3,000 pocket cost) ÷ $3,000. Anything above 200% is a no-brainer — tell them that.']
+      ].map(([v,l,c,tip])=>
+        `<div class="card p-5 text-center cursor-pointer kpi-card" onclick="document.querySelectorAll('.kpi-tip').forEach(t=>t!==this.querySelector('.kpi-tip')&&t.classList.add('hidden'));this.querySelector('.kpi-tip').classList.toggle('hidden')" style="position:relative">
+          <div class="text-3xl font-bold" style="color:${c}">${v}</div>
+          <div class="text-xs mt-1 flex items-center justify-center gap-1" style="color:var(--text-muted)">${l} <span style="opacity:0.4;font-size:10px">ⓘ</span></div>
+          <div class="kpi-tip hidden" style="position:absolute;left:50%;transform:translateX(-50%);bottom:calc(100% + 8px);width:280px;z-index:50;background:var(--card-bg);border:1px solid var(--accent);border-radius:12px;padding:12px 14px;box-shadow:0 8px 32px rgba(0,0,0,0.5);text-align:left">
+            <div style="position:absolute;bottom:-6px;left:50%;transform:translateX(-50%) rotate(45deg);width:10px;height:10px;background:var(--card-bg);border-right:1px solid var(--accent);border-bottom:1px solid var(--accent)"></div>
+            <div class="text-xs leading-relaxed" style="color:var(--text-secondary)">${tip}</div>
+          </div>
+        </div>`
       ).join('')}
     </div>
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
