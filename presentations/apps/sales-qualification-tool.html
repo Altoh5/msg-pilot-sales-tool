@@ -480,7 +480,7 @@ function wizardSection(ind) {
       `}
     </div>
   </div>
-  ${S.showResults ? resultCard(ind, totalScore, maxScore) : ''}`;
+  `;
 }
 
 function questionCard(q, idx) {
@@ -502,17 +502,38 @@ function questionCard(q, idx) {
 }
 
 function roiCalculator(ind) {
-  // Infer hours from Q3 score (index 2 — the "hours" question) if answered
+  // ALWAYS infer hours from Q3 score (index 2 — the "hours/effort" question)
   const hoursScore = S.scores[2];
-  if (hoursScore !== undefined && S.hoursPerMonth === 40) {
-    // Map score levels to reasonable hour estimates per industry
-    const hourMaps = { 0: 8, 1: 15, 2: 40, 3: 80 };
-    S.hoursPerMonth = hourMaps[hoursScore] || 40;
+  const hourMaps = {
+    manufacturing:          { 0: 8, 1: 20, 2: 50, 3: 80 },
+    professional_services:  { 0: 5, 1: 15, 2: 40, 3: 70 },
+    healthcare:             { 0: 10, 1: 25, 2: 60, 3: 100 },
+    hr_recruitment:         { 0: 5, 1: 12, 2: 30, 3: 60 },
+    real_estate:            { 0: 4, 1: 10, 2: 25, 3: 50 },
+    general_sme:            { 0: 6, 1: 15, 2: 35, 3: 65 },
+    finance_accounting:     { 0: 8, 1: 20, 2: 50, 3: 90 },
+    supply_chain:           { 0: 8, 1: 18, 2: 45, 3: 75 }
+  };
+  const hMap = hourMaps[S.industry] || hourMaps.general_sme;
+  if (hoursScore !== undefined) {
+    S.hoursPerMonth = hMap[hoursScore];
   }
-  // Infer rate from Q3 for professional services (lawyer rates)
+
+  // ALWAYS infer hourly rate from Q3 score — different rates per industry
   const rateScore = S.scores[2];
-  if (S.industry === 'professional_services' && rateScore !== undefined && S.hourlyRate === 35) {
-    S.hourlyRate = [25, 50, 100, 200][rateScore] || 35;
+  const rateMaps = {
+    manufacturing:          { 0: 18, 1: 25, 2: 40, 3: 55 },
+    professional_services:  { 0: 25, 1: 50, 2: 100, 3: 200 },
+    healthcare:             { 0: 22, 1: 35, 2: 55, 3: 80 },
+    hr_recruitment:         { 0: 20, 1: 30, 2: 45, 3: 65 },
+    real_estate:            { 0: 20, 1: 35, 2: 55, 3: 85 },
+    general_sme:            { 0: 18, 1: 28, 2: 42, 3: 60 },
+    finance_accounting:     { 0: 22, 1: 38, 2: 60, 3: 90 },
+    supply_chain:           { 0: 18, 1: 28, 2: 42, 3: 58 }
+  };
+  const rMap = rateMaps[S.industry] || rateMaps.general_sme;
+  if (rateScore !== undefined) {
+    S.hourlyRate = rMap[rateScore];
   }
 
   const m = S.hoursPerMonth * S.hourlyRate;
@@ -616,7 +637,7 @@ function resultCard(ind, totalScore, maxScore) {
             <div class="text-sm mb-2" style="color:var(--jade)">${primaryCase.result}</div>
             <div class="p-3 rounded-lg mt-2" style="background:rgba(249,115,22,0.04);border:1px solid rgba(249,115,22,0.1)">
               <div class="text-xs font-semibold mb-1" style="color:var(--accent)">Tell them this</div>
-              <div class="text-sm italic" style="color:var(--text-secondary);line-height:1.6">"We helped a similar ${primaryCase.industry.toLowerCase()} company — ${primaryCase.result.toLowerCase()} Their setup took ${primaryCase.buildTime} and the ROI was clear from day one: ${primaryCase.roiCalc}."</div>
+              <div class="text-sm italic" style="color:var(--text-secondary);line-height:1.6">"We have heard of a case like yours in the ${primaryCase.industry.toLowerCase()} industry — ${primaryCase.result.toLowerCase()} Their setup took ${primaryCase.buildTime} and the ROI was clear from day one: ${primaryCase.roiCalc}."</div>
             </div>
           </div>
         ` : ''}
@@ -697,8 +718,11 @@ function pageDashboard() {
   if (!ind) return '<div class="fade-in text-center py-20"><h2 class="text-2xl mb-2">No data yet</h2><p style="color:var(--text-muted)">Qualify a client first.</p></div>';
   const ts = Object.values(S.scores).reduce((a,b)=>a+b,0), ms = ind.questions.length*3, pct = Math.round((ts/ms)*100);
   const aw = S.hoursPerMonth*S.hourlyRate*12, sv = aw*0.7;
+  // Show result card + sales intel at top if coming from quiz
+  const resultSection = S.showResults ? resultCard(ind, ts, ms) : '';
   return `<div class="fade-in">
-    <h1 class="text-3xl mb-8 tracking-tight">Dashboard</h1>
+    <h1 class="text-3xl mb-8 tracking-tight">Dashboard — ${ind.icon} ${ind.name}</h1>
+    ${resultSection ? `<div class="mb-8">${resultSection}</div>` : ''}
     <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
       ${[[pct+'%','Score',pct>=75?'var(--jade)':pct>=50?'var(--accent)':'#ef4444'],['$'+aw.toLocaleString(),'Annual Waste','#ef4444'],['$'+sv.toLocaleString(),'Projected Savings','var(--jade)'],[Math.round((sv-1500)/1500*100)+'%','Year 1 ROI','var(--accent)']].map(([v,l,c])=>
         `<div class="card p-5 text-center"><div class="text-3xl font-bold" style="color:${c}">${v}</div><div class="text-xs mt-1" style="color:var(--text-muted)">${l}</div></div>`
@@ -834,7 +858,7 @@ function pickIndustry(k) { S.industry=k; S.scores={}; S.step=0; S.showResults=fa
 function score(idx,val) { S.scores[idx]=val; renderMain(); }
 function wizNext(ts) { if(S.step<ts-1){S.step++;S.showResults=false;renderMain();} }
 function wizPrev() { if(S.step>0){S.step--;S.showResults=false;renderMain();} }
-function showResult() { S.showResults=true; renderMain(); setTimeout(()=>document.querySelector('.fade-in:last-child')?.scrollIntoView({behavior:'smooth',block:'start'}),50); }
+function showResult() { S.showResults=true; S.tab='dashboard'; renderTabs(); renderMain(); window.scrollTo({top:0,behavior:'smooth'}); }
 function toggleCase(i) { S.expandedCase=S.expandedCase===i?null:i; renderMain(); }
 function calcUpdate() {
   S.hoursPerMonth=parseInt(document.getElementById('inp-hours')?.value)||0;
