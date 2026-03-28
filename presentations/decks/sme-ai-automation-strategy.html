@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SME AI Automation Use Cases — MSG Pilot Strategy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.6.1/reveal.min.css">
+<style>
+:root {
+  --bg: #0a0a0a;
+  --surface: rgba(255,255,255,0.03);
+  --border: rgba(123,143,168,0.25);
+  --accent: #7b8fa8;
+  --accent-bright: #a3b8d0;
+  --text: #e8e8e8;
+  --text-muted: #888;
+  --green: #4ade80;
+  --amber: #fbbf24;
+  --red: #f87171;
+  --blue: #60a5fa;
+  --purple: #a78bfa;
+  --cyan: #22d3ee;
+}
+
+.reveal { font-family: 'Inter', sans-serif; color: var(--text); }
+.reveal .slides { text-align: left; }
+.reveal .slides section { padding: 40px 60px; }
+.reveal h1 { font-family: 'Playfair Display', serif; font-style: italic; font-size: 2.4em; font-weight: 700; line-height: 1.15; margin-bottom: 0.3em; color: #fff; }
+.reveal h2 { font-family: 'Playfair Display', serif; font-size: 1.7em; font-weight: 700; margin-bottom: 0.4em; color: #fff; }
+.reveal h3 { font-family: 'Inter', sans-serif; font-size: 1.1em; font-weight: 600; color: var(--accent-bright); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.6em; }
+.reveal p { font-size: 0.85em; line-height: 1.6; color: var(--text-muted); max-width: 800px; }
+.reveal .slide-background { background: var(--bg); }
+
+/* Cards */
+.card-grid { display: grid; gap: 16px; margin-top: 20px; }
+.card-grid-2 { grid-template-columns: 1fr 1fr; }
+.card-grid-3 { grid-template-columns: 1fr 1fr 1fr; }
+.card-grid-4 { grid-template-columns: 1fr 1fr 1fr 1fr; }
+.card {
+  border: 1px solid var(--border);
+  padding: 20px;
+  background: var(--surface);
+  transition: all 0.3s;
+}
+.card:hover { background: rgba(123,143,168,0.08); border-color: var(--accent); }
+.card h4 { font-family: 'Inter', sans-serif; font-size: 0.9em; font-weight: 600; color: #fff; margin: 0 0 8px; }
+.card p { font-size: 0.72em; margin: 0; color: var(--text-muted); line-height: 1.5; }
+.card .tag { display: inline-block; font-size: 0.6em; padding: 2px 8px; border: 1px solid var(--border); margin-right: 4px; margin-top: 8px; color: var(--accent-bright); font-family: 'JetBrains Mono', monospace; }
+.card .tag.green { border-color: rgba(74,222,128,0.3); color: var(--green); }
+.card .tag.amber { border-color: rgba(251,191,36,0.3); color: var(--amber); }
+.card .tag.red { border-color: rgba(248,113,113,0.3); color: var(--red); }
+.card .tag.blue { border-color: rgba(96,165,250,0.3); color: var(--blue); }
+.card .tag.purple { border-color: rgba(167,139,250,0.3); color: var(--purple); }
+.card .icon { font-size: 1.6em; margin-bottom: 8px; display: block; }
+
+/* Metrics */
+.metrics-row { display: flex; gap: 24px; margin: 24px 0; }
+.metric { flex: 1; text-align: center; border: 1px solid var(--border); padding: 20px 12px; }
+.metric .number { font-family: 'Playfair Display', serif; font-size: 2em; font-weight: 700; color: #fff; }
+.metric .label { font-size: 0.65em; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.1em; margin-top: 4px; }
+
+/* Tables */
+.reveal table { width: 100%; border-collapse: collapse; font-size: 0.65em; margin-top: 16px; }
+.reveal table th { font-weight: 600; color: var(--accent-bright); text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.85em; padding: 10px 12px; border-bottom: 1px solid var(--accent); text-align: left; }
+.reveal table td { padding: 10px 12px; border-bottom: 1px solid rgba(255,255,255,0.05); color: var(--text-muted); vertical-align: top; }
+.reveal table tr:hover td { background: var(--surface); }
+.reveal table .highlight { color: #fff; font-weight: 500; }
+
+/* Badges */
+.badge { display: inline-block; font-size: 0.6em; padding: 3px 10px; font-family: 'JetBrains Mono', monospace; }
+.badge-green { border: 1px solid rgba(74,222,128,0.4); color: var(--green); }
+.badge-amber { border: 1px solid rgba(251,191,36,0.4); color: var(--amber); }
+.badge-red { border: 1px solid rgba(248,113,113,0.4); color: var(--red); }
+.badge-blue { border: 1px solid rgba(96,165,250,0.4); color: var(--blue); }
+.badge-purple { border: 1px solid rgba(167,139,250,0.4); color: var(--purple); }
+
+/* Split layout */
+.split { display: flex; gap: 40px; align-items: flex-start; }
+.split-left { flex: 1; }
+.split-right { flex: 1; }
+
+/* Lists */
+.reveal ul { list-style: none; padding: 0; }
+.reveal ul li { font-size: 0.8em; color: var(--text-muted); padding: 6px 0; padding-left: 20px; position: relative; line-height: 1.5; }
+.reveal ul li::before { content: '—'; position: absolute; left: 0; color: var(--accent); }
+
+/* Numbered list */
+.numbered-list { counter-reset: item; list-style: none; padding: 0; }
+.numbered-list li { counter-increment: item; font-size: 0.8em; color: var(--text-muted); padding: 12px 0; padding-left: 36px; position: relative; border-bottom: 1px solid rgba(255,255,255,0.04); line-height: 1.5; }
+.numbered-list li::before { content: counter(item, decimal-leading-zero); position: absolute; left: 0; font-family: 'JetBrains Mono', monospace; color: var(--accent); font-size: 0.85em; }
+
+/* Section divider */
+.section-divider { display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; height: 100%; }
+.section-divider h2 { font-size: 2.2em; margin-bottom: 0.2em; }
+.section-divider p { max-width: 500px; text-align: center; }
+
+/* Pill groups */
+.pill-group { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.pill { font-size: 0.55em; padding: 3px 10px; border: 1px solid var(--border); color: var(--text-muted); font-family: 'JetBrains Mono', monospace; }
+
+/* Pricing table */
+.pricing-table { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-top: 20px; }
+.pricing-card { border: 1px solid var(--border); padding: 24px; text-align: center; }
+.pricing-card.featured { border-color: var(--accent); background: rgba(123,143,168,0.06); }
+.pricing-card h4 { font-size: 0.9em; font-weight: 600; color: #fff; margin: 0 0 4px; }
+.pricing-card .price { font-family: 'Playfair Display', serif; font-size: 2em; color: #fff; margin: 12px 0 4px; }
+.pricing-card .price-sub { font-size: 0.65em; color: var(--text-muted); margin-bottom: 16px; }
+.pricing-card ul { text-align: left; }
+.pricing-card ul li { font-size: 0.65em; padding: 4px 0; }
+
+/* Flow diagram */
+.flow { display: flex; align-items: center; gap: 8px; margin: 16px 0; flex-wrap: wrap; }
+.flow-step { border: 1px solid var(--border); padding: 10px 16px; font-size: 0.7em; color: var(--text-muted); min-width: 100px; text-align: center; }
+.flow-step.active { border-color: var(--accent); color: #fff; background: rgba(123,143,168,0.1); }
+.flow-arrow { color: var(--accent); font-size: 1.2em; }
+
+/* Capabara brand */
+.capabara-accent { color: var(--green); }
+
+/* Mini stat */
+.mini-stat { display: inline-flex; align-items: baseline; gap: 6px; margin-right: 20px; }
+.mini-stat .val { font-family: 'Playfair Display', serif; font-size: 1.4em; color: #fff; }
+.mini-stat .lbl { font-size: 0.65em; color: var(--text-muted); }
+
+/* Heatmap-style table colors */
+.heat-high { color: var(--green) !important; }
+.heat-med { color: var(--amber) !important; }
+.heat-low { color: var(--red) !important; }
+
+/* CTA */
+.cta-section { text-align: center; padding: 60px 40px; }
+.cta-section h2 { text-align: center; }
+.cta-section p { text-align: center; margin: 0 auto; }
+.cta-buttons { display: flex; gap: 16px; justify-content: center; margin-top: 28px; }
+.btn-outline { border: 1px solid var(--accent); color: var(--accent-bright); padding: 12px 28px; font-size: 0.8em; font-family: 'Inter', sans-serif; text-decoration: none; transition: all 0.3s; cursor: pointer; background: none; }
+.btn-outline:hover { background: rgba(123,143,168,0.1); }
+
+/* Subtitle */
+.subtitle { font-size: 1em !important; color: var(--accent-bright) !important; font-weight: 300; margin-bottom: 30px; }
+
+/* Progress bar on cards */
+.progress-bar { height: 3px; background: rgba(255,255,255,0.05); margin-top: 12px; position: relative; }
+.progress-bar .fill { height: 100%; position: absolute; left: 0; top: 0; }
+.fill-green { background: var(--green); }
+.fill-amber { background: var(--amber); }
+.fill-blue { background: var(--blue); }
+
+/* Pilot card */
+.pilot-card { border: 1px solid var(--border); padding: 24px; margin-bottom: 16px; }
+.pilot-card.highlight { border-color: var(--green); border-width: 2px; }
+.pilot-card h4 { color: #fff; font-size: 1em; margin: 0 0 6px; font-weight: 600; }
+.pilot-card .pilot-value { font-family: 'Playfair Display', serif; font-size: 1.5em; color: var(--green); margin: 8px 0; }
+.pilot-card p { font-size: 0.7em; }
+
+/* Vertical stack spacing */
+.v-stack > * + * { margin-top: 12px; }
+</style>
+</head>
+<body>
+<div class="reveal">
+<div class="slides">
+
+<!-- ============ SLIDE 1: TITLE ============ -->
+<section>
+  <h3>Straits Interactive x Capabara</h3>
+  <h1>65 AI Automation<br>Use Cases for SMEs</h1>
+  <p class="subtitle">Categorised, ranked, and packaged as MSG-funded pilots</p>
+  <div style="margin-top: 40px;">
+    <span class="mini-stat"><span class="val">65</span><span class="lbl">Workflows</span></span>
+    <span class="mini-stat"><span class="val">9</span><span class="lbl">Industries</span></span>
+    <span class="mini-stat"><span class="val">$15K</span><span class="lbl">Per Pilot</span></span>
+    <span class="mini-stat"><span class="val">3x</span><span class="lbl">Pilots/Company</span></span>
+  </div>
+</section>
+
+<!-- ============ SLIDE 2: CATEGORY OVERVIEW ============ -->
+<section>
+  <h3>The Landscape</h3>
+  <h2>9 Industry Categories, 65 Workflows</h2>
+  <div class="card-grid card-grid-3" style="margin-top: 20px;">
+    <div class="card">
+      <span class="icon">$</span>
+      <h4>Finance & Accounting</h4>
+      <p>13 workflows — Invoice processing, expense reports, bank statements, tax docs, PO matching</p>
+      <span class="tag green">Highest Demand</span>
+    </div>
+    <div class="card">
+      <span class="icon">+</span>
+      <h4>Healthcare</h4>
+      <p>8 workflows — Insurance claims, pre-auth, medical records, patient intake, lab results</p>
+      <span class="tag green">High Demand</span>
+    </div>
+    <div class="card">
+      <span class="icon">#</span>
+      <h4>Legal & Compliance</h4>
+      <p>8 workflows — Contract review, NDA, GDPR/HIPAA scanners, regulatory compliance</p>
+      <span class="tag green">High Demand</span>
+    </div>
+    <div class="card">
+      <span class="icon">@</span>
+      <h4>Supply Chain & Procurement</h4>
+      <p>8 workflows — PO processing, BOM, customs, shipping, supplier certs, warranty</p>
+      <span class="tag amber">Medium Demand</span>
+    </div>
+    <div class="card">
+      <span class="icon">^</span>
+      <h4>Real Estate & Property</h4>
+      <p>7 workflows — Lease abstraction, title deeds, mortgage, closing docs, FinCEN</p>
+      <span class="tag amber">Medium Demand</span>
+    </div>
+    <div class="card">
+      <span class="icon">~</span>
+      <h4>HR & Recruitment</h4>
+      <p>6 workflows — Resume parsing, job matching, onboarding, transcripts</p>
+      <span class="tag amber">Medium Demand</span>
+    </div>
+    <div class="card">
+      <span class="icon">*</span>
+      <h4>Research & Education</h4>
+      <p>7 workflows — Academic papers, thesis, syllabus, ebook summaries, accreditation</p>
+      <span class="tag">Niche</span>
+    </div>
+    <div class="card">
+      <span class="icon">!</span>
+      <h4>Sales & Marketing</h4>
+      <p>4 workflows — Competitor analysis, RFP generator, product QA, newsletter</p>
+      <span class="tag">Niche</span>
+    </div>
+    <div class="card">
+      <span class="icon">&amp;</span>
+      <h4>Operations</h4>
+      <p>4 workflows — Meeting notes, SOP processing, permits, grant proposals</p>
+      <span class="tag">Niche</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 3: POPULARITY RANKING ============ -->
+<section>
+  <h3>Popularity Ranking</h3>
+  <h2>Top 15 by Market Demand</h2>
+  <table>
+    <thead>
+      <tr><th>#</th><th>Use Case</th><th>Category</th><th>Demand</th><th>Why Popular</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="highlight">01</td><td class="highlight">Invoice Processing & Validation</td><td>Finance</td><td class="heat-high">*****</td><td>Every SME has invoices — universal pain</td></tr>
+      <tr><td class="highlight">02</td><td class="highlight">Expense Report Automation</td><td>Finance</td><td class="heat-high">*****</td><td>High volume, repetitive, error-prone</td></tr>
+      <tr><td class="highlight">03</td><td class="highlight">Resume Parsing & Job Matching</td><td>HR</td><td class="heat-high">*****</td><td>HR teams drowning in applications</td></tr>
+      <tr><td class="highlight">04</td><td class="highlight">Contract Review & Risk Analysis</td><td>Legal</td><td class="heat-high">****</td><td>Expensive if done by lawyers</td></tr>
+      <tr><td class="highlight">05</td><td class="highlight">Receipt Scanner & Tax Organizer</td><td>Finance</td><td class="heat-high">****</td><td>Tax season pain, compliance need</td></tr>
+      <tr><td>06</td><td>Employee Onboarding Processor</td><td>HR</td><td class="heat-high">****</td><td>SMEs scaling headcount fast</td></tr>
+      <tr><td>07</td><td>Purchase Order Processing</td><td>Procurement</td><td class="heat-med">****</td><td>Manufacturing & retail staple</td></tr>
+      <tr><td>08</td><td>Insurance Claim Processor</td><td>Healthcare</td><td class="heat-med">****</td><td>Healthcare sector digitising</td></tr>
+      <tr><td>09</td><td>GDPR/PDPA Compliance Scanner</td><td>Legal</td><td class="heat-med">***</td><td>Regulatory pressure across ASEAN</td></tr>
+      <tr><td>10</td><td>Bank Statement Analyzer</td><td>Finance</td><td class="heat-med">***</td><td>SME bookkeeping automation</td></tr>
+      <tr><td>11</td><td>Meeting Notes Extractor</td><td>Operations</td><td class="heat-med">***</td><td>Universal office productivity</td></tr>
+      <tr><td>12</td><td>Lease Agreement Analyzer</td><td>Real Estate</td><td class="heat-med">***</td><td>Property firms in SG/MY/PH</td></tr>
+      <tr><td>13</td><td>RFP/RFQ Proposal Generator</td><td>Sales</td><td class="heat-med">***</td><td>Competitive advantage for bids</td></tr>
+      <tr><td>14</td><td>SOP Document Processor</td><td>Operations</td><td class="heat-low">**</td><td>ISO/quality management</td></tr>
+      <tr><td>15</td><td>Shipping Document Processor</td><td>Supply Chain</td><td class="heat-low">**</td><td>Logistics & trade companies</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ============ SLIDE 4: INTEGRATION DIFFICULTY ============ -->
+<section>
+  <h3>Integration Complexity</h3>
+  <h2>Difficulty vs. Value Matrix</h2>
+  <p>Effort to deploy on Capabara platform — factoring in API connections, data sensitivity, and customisation needs</p>
+  <table style="margin-top: 16px;">
+    <thead>
+      <tr><th>Difficulty</th><th>Time</th><th>Use Cases</th><th>Notes</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><span class="badge badge-green">Easy</span></td>
+        <td class="highlight">1-2 days</td>
+        <td>Invoice extraction, receipt scanning, meeting notes, newsletter extraction, ebook summariser, whitepaper summariser, expense reports</td>
+        <td>Mostly PDF-in, structured-data-out. Minimal custom logic.</td>
+      </tr>
+      <tr>
+        <td><span class="badge badge-amber">Medium</span></td>
+        <td class="highlight">3-5 days</td>
+        <td>Resume parser, contract review, bank statements, PO processing, employee onboarding, lease analyser, GDPR scanner, tax organiser, competitor analysis</td>
+        <td>Requires business rules, validation logic, or multi-step routing.</td>
+      </tr>
+      <tr>
+        <td><span class="badge badge-red">Complex</span></td>
+        <td class="highlight">1-2 weeks</td>
+        <td>Invoice approval + fraud detection, insurance pre-auth, three-way matching, KYC verification, M&A contract review, mortgage validator, clinical trial data</td>
+        <td>Multiple integrations, compliance requirements, approval workflows.</td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="metrics-row" style="margin-top: 24px;">
+    <div class="metric"><div class="number" style="color: var(--green);">28</div><div class="label">Easy Workflows</div></div>
+    <div class="metric"><div class="number" style="color: var(--amber);">24</div><div class="label">Medium Workflows</div></div>
+    <div class="metric"><div class="number" style="color: var(--red);">13</div><div class="label">Complex Workflows</div></div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 5: PRICING & COSTING ============ -->
+<section>
+  <h3>Pricing Strategy</h3>
+  <h2>Suggested Pricing Tiers</h2>
+  <div class="pricing-table">
+    <div class="pricing-card">
+      <h4>Starter</h4>
+      <p style="font-size:0.65em; color: var(--text-muted);">Single workflow deployment</p>
+      <div class="price">$2,500</div>
+      <div class="price-sub">one-time setup</div>
+      <ul>
+        <li>1 workflow configured</li>
+        <li>Basic customisation</li>
+        <li>Google Workspace integration</li>
+        <li>2 hours training</li>
+        <li>30-day support</li>
+      </ul>
+      <div style="margin-top:12px;"><span class="badge badge-green">Easy tier</span></div>
+    </div>
+    <div class="pricing-card featured">
+      <h4>Professional</h4>
+      <p style="font-size:0.65em; color: var(--text-muted);">Multi-workflow with routing</p>
+      <div class="price">$6,500</div>
+      <div class="price-sub">one-time setup</div>
+      <ul>
+        <li>Up to 3 workflows</li>
+        <li>Custom business rules</li>
+        <li>Approval routing</li>
+        <li>Dashboard & reporting</li>
+        <li>Half-day training</li>
+        <li>90-day support</li>
+      </ul>
+      <div style="margin-top:12px;"><span class="badge badge-amber">Medium tier</span></div>
+    </div>
+    <div class="pricing-card">
+      <h4>Enterprise</h4>
+      <p style="font-size:0.65em; color: var(--text-muted);">Full automation suite</p>
+      <div class="price">$15,000</div>
+      <div class="price-sub">one-time setup</div>
+      <ul>
+        <li>Up to 8 workflows</li>
+        <li>Complex integrations (ERP, CRM)</li>
+        <li>Fraud detection & compliance</li>
+        <li>Custom AI model tuning</li>
+        <li>Full-day training</li>
+        <li>6-month support</li>
+      </ul>
+      <div style="margin-top:12px;"><span class="badge badge-red">Complex tier</span></div>
+    </div>
+  </div>
+  <p style="margin-top: 20px; font-size: 0.7em !important;">Recurring: <strong style="color: #fff;">$300-800/mo</strong> platform hosting + support. Upsell: additional workflows at 40% discount, training at $130/pax.</p>
+</section>
+
+<!-- ============ SLIDE 6: RECURRING REVENUE ============ -->
+<section>
+  <h3>Revenue Model</h3>
+  <h2>Recurring & Upsell Opportunities</h2>
+  <div class="split">
+    <div class="split-left">
+      <h4 style="color: var(--green); font-size: 0.85em; margin-bottom: 16px;">Recurring Revenue Streams</h4>
+      <table>
+        <thead><tr><th>Stream</th><th>$/Month</th><th>Margin</th></tr></thead>
+        <tbody>
+          <tr><td class="highlight">Platform hosting (Capabara)</td><td>$300-500</td><td class="heat-high">80%</td></tr>
+          <tr><td class="highlight">Managed support & monitoring</td><td>$200-500</td><td class="heat-high">70%</td></tr>
+          <tr><td class="highlight">AI API usage pass-through</td><td>$50-200</td><td class="heat-med">30%</td></tr>
+          <tr><td class="highlight">Compliance updates (PDPA/GDPR)</td><td>$200-400</td><td class="heat-high">85%</td></tr>
+          <tr><td class="highlight">Training refreshers (quarterly)</td><td>$150-300</td><td class="heat-high">90%</td></tr>
+        </tbody>
+      </table>
+      <p style="margin-top: 12px; font-size: 0.7em !important;"><strong style="color:#fff;">Blended MRR per client: $900-1,900/mo</strong></p>
+    </div>
+    <div class="split-right">
+      <h4 style="color: var(--amber); font-size: 0.85em; margin-bottom: 16px;">Upsell Pathways</h4>
+      <ol class="numbered-list">
+        <li><strong style="color:#fff;">Adjacent workflows</strong> — Invoice client adds expense + PO processing (+$4K each)</li>
+        <li><strong style="color:#fff;">Cross-department</strong> — Finance pilot leads to HR automation (+$6.5K)</li>
+        <li><strong style="color:#fff;">AIGP/CIPM certification</strong> — Governance training at $130/pax for 20 staff</li>
+        <li><strong style="color:#fff;">Compliance scanning</strong> — GDPR/PDPA scanner add-on for regulated industries</li>
+        <li><strong style="color:#fff;">2nd & 3rd MSG pilots</strong> — Each company gets up to 3 x $15K pilots</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 7: SECTION DIVIDER - MSG ============ -->
+<section>
+  <div class="section-divider">
+    <h3>MSG Pilot Strategy</h3>
+    <h2>3 Pilots x $15K = $45K<br>Per Company</h2>
+    <p>90% govt-funded via ITE Mentorship Support Grant. SME pays ~$1,500 per pilot. Maximum 3 pilots per company.</p>
+  </div>
+</section>
+
+<!-- ============ SLIDE 8: PILOT PACKAGING BY INDUSTRY ============ -->
+<section>
+  <h3>Pilot Packaging</h3>
+  <h2>Industry-Specific 3-Pilot Bundles</h2>
+  <p>Each pilot is scoped to ~$15K value. Designed to land all 3 pilots per company.</p>
+  <div class="card-grid card-grid-2" style="margin-top: 16px;">
+    <div class="card" style="border-color: var(--green);">
+      <h4>Manufacturing & Trading SMEs</h4>
+      <p><strong style="color:var(--green);">Pilot 1:</strong> Invoice Processing + 3-Way PO Matching<br>
+      <strong style="color:var(--amber);">Pilot 2:</strong> Supply Chain Docs (Shipping + Customs + BOM)<br>
+      <strong style="color:var(--blue);">Pilot 3:</strong> Supplier Certificate Monitoring + Warranty Tracking</p>
+      <div class="pill-group">
+        <span class="pill">$45K total</span>
+        <span class="pill">SME pays ~$4.5K</span>
+        <span class="pill">8 workflows</span>
+      </div>
+    </div>
+    <div class="card" style="border-color: var(--blue);">
+      <h4>Professional Services (Law, Accounting)</h4>
+      <p><strong style="color:var(--green);">Pilot 1:</strong> Contract Review + NDA Compliance<br>
+      <strong style="color:var(--amber);">Pilot 2:</strong> Invoice + Expense + Receipt Automation<br>
+      <strong style="color:var(--blue);">Pilot 3:</strong> PDPA/GDPR Compliance Scanner + Regulatory Checker</p>
+      <div class="pill-group">
+        <span class="pill">$45K total</span>
+        <span class="pill">SME pays ~$4.5K</span>
+        <span class="pill">7 workflows</span>
+      </div>
+    </div>
+    <div class="card" style="border-color: var(--purple);">
+      <h4>Healthcare & Insurance</h4>
+      <p><strong style="color:var(--green);">Pilot 1:</strong> Insurance Claims Processing + Pre-Auth<br>
+      <strong style="color:var(--amber);">Pilot 2:</strong> Patient Intake + Medical Records + Referrals<br>
+      <strong style="color:var(--blue);">Pilot 3:</strong> Medical Bill Analysis + HIPAA Compliance Scanning</p>
+      <div class="pill-group">
+        <span class="pill">$45K total</span>
+        <span class="pill">SME pays ~$4.5K</span>
+        <span class="pill">7 workflows</span>
+      </div>
+    </div>
+    <div class="card" style="border-color: var(--amber);">
+      <h4>Real Estate & Property</h4>
+      <p><strong style="color:var(--green);">Pilot 1:</strong> Lease Abstraction + Commercial Lease Analysis<br>
+      <strong style="color:var(--amber);">Pilot 2:</strong> Title Deed Risk Scoring + Closing Doc Validation<br>
+      <strong style="color:var(--blue);">Pilot 3:</strong> Mortgage Validation + Property Listing Extraction</p>
+      <div class="pill-group">
+        <span class="pill">$45K total</span>
+        <span class="pill">SME pays ~$4.5K</span>
+        <span class="pill">7 workflows</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 9: MORE PILOT BUNDLES ============ -->
+<section>
+  <h3>Pilot Packaging (continued)</h3>
+  <h2>More Industry Bundles</h2>
+  <div class="card-grid card-grid-2" style="margin-top: 16px;">
+    <div class="card" style="border-color: var(--cyan);">
+      <h4>HR & Recruitment Firms</h4>
+      <p><strong style="color:var(--green);">Pilot 1:</strong> Resume Parsing + Job Match Scoring<br>
+      <strong style="color:var(--amber);">Pilot 2:</strong> Employee Onboarding + Transcript Processing<br>
+      <strong style="color:var(--blue);">Pilot 3:</strong> Expense Automation + Meeting Notes AI</p>
+      <div class="pill-group">
+        <span class="pill">$45K total</span>
+        <span class="pill">SME pays ~$4.5K</span>
+        <span class="pill">6 workflows</span>
+      </div>
+    </div>
+    <div class="card" style="border-color: var(--red);">
+      <h4>Education & Training Providers</h4>
+      <p><strong style="color:var(--green);">Pilot 1:</strong> Syllabus + Accreditation Document Assembly<br>
+      <strong style="color:var(--amber);">Pilot 2:</strong> International Transcript Evaluation<br>
+      <strong style="color:var(--blue);">Pilot 3:</strong> Grant Proposal Analyzer + Research Paper Finder</p>
+      <div class="pill-group">
+        <span class="pill">$45K total</span>
+        <span class="pill">SME pays ~$4.5K</span>
+        <span class="pill">5 workflows</span>
+      </div>
+    </div>
+    <div class="card" style="border-color: var(--green);">
+      <h4>Logistics & Trade</h4>
+      <p><strong style="color:var(--green);">Pilot 1:</strong> Bill of Lading + Shipping Document Processor<br>
+      <strong style="color:var(--amber);">Pilot 2:</strong> Customs Documentation Validator<br>
+      <strong style="color:var(--blue);">Pilot 3:</strong> Quote Comparison + Vendor Selection Engine</p>
+      <div class="pill-group">
+        <span class="pill">$45K total</span>
+        <span class="pill">SME pays ~$4.5K</span>
+        <span class="pill">5 workflows</span>
+      </div>
+    </div>
+    <div class="card" style="border-color: var(--accent);">
+      <h4>General SME (Any Industry)</h4>
+      <p><strong style="color:var(--green);">Pilot 1:</strong> Finance Pack (Invoice + Expense + Receipts)<br>
+      <strong style="color:var(--amber);">Pilot 2:</strong> HR Pack (Resume + Onboarding + Transcripts)<br>
+      <strong style="color:var(--blue);">Pilot 3:</strong> Ops Pack (Contracts + Meeting Notes + SOP)</p>
+      <div class="pill-group">
+        <span class="pill">$45K total</span>
+        <span class="pill">MOST VERSATILE</span>
+        <span class="pill">9 workflows</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 10: GO-TO-MARKET APPROACH ============ -->
+<section>
+  <h3>Go-To-Market</h3>
+  <h2>How to Approach Each Industry</h2>
+  <table>
+    <thead>
+      <tr><th>Industry</th><th>Entry Point</th><th>Lead Hook</th><th>Expand To</th><th>Priority</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="highlight">Manufacturing</td>
+        <td>Invoice automation</td>
+        <td>"Stop losing $47K/yr to invoice errors"</td>
+        <td>Supply chain + procurement</td>
+        <td><span class="badge badge-green">HIGH</span></td>
+      </tr>
+      <tr>
+        <td class="highlight">Prof. Services</td>
+        <td>Contract review AI</td>
+        <td>"Review contracts 10x faster than paralegals"</td>
+        <td>Compliance + finance</td>
+        <td><span class="badge badge-green">HIGH</span></td>
+      </tr>
+      <tr>
+        <td class="highlight">Healthcare</td>
+        <td>Claims processing</td>
+        <td>"Process 320 claims/mo hands-free"</td>
+        <td>Patient intake + compliance</td>
+        <td><span class="badge badge-green">HIGH</span></td>
+      </tr>
+      <tr>
+        <td class="highlight">Real Estate</td>
+        <td>Lease abstraction</td>
+        <td>"Abstract 100 leases in hours, not weeks"</td>
+        <td>Title + mortgage</td>
+        <td><span class="badge badge-amber">MED</span></td>
+      </tr>
+      <tr>
+        <td class="highlight">HR Firms</td>
+        <td>Resume parsing</td>
+        <td>"Screen 500 resumes in 10 minutes"</td>
+        <td>Onboarding + expense</td>
+        <td><span class="badge badge-amber">MED</span></td>
+      </tr>
+      <tr>
+        <td class="highlight">Education</td>
+        <td>Transcript eval</td>
+        <td>"Automate international credential review"</td>
+        <td>Accreditation + grants</td>
+        <td><span class="badge badge-blue">NICHE</span></td>
+      </tr>
+      <tr>
+        <td class="highlight">Logistics</td>
+        <td>Shipping docs</td>
+        <td>"Zero manual data entry for trade docs"</td>
+        <td>Customs + vendor</td>
+        <td><span class="badge badge-amber">MED</span></td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ============ SLIDE 11: CAPABARA INTEGRATION ============ -->
+<section>
+  <div class="section-divider">
+    <h3>Platform Strategy</h3>
+    <h2>Capabara as the<br>Automation Harness</h2>
+    <p>How to integrate all 65 workflows as a managed offering on capabara.com</p>
+  </div>
+</section>
+
+<!-- ============ SLIDE 12: CAPABARA ARCHITECTURE ============ -->
+<section>
+  <h3>Capabara Platform</h3>
+  <h2>Integration Architecture</h2>
+  <div class="split">
+    <div class="split-left">
+      <h4 style="color: var(--green); font-size: 0.85em; margin-bottom: 16px;">Three-Layer Model</h4>
+      <div class="card" style="margin-bottom: 12px; border-color: var(--green);">
+        <h4>Layer 1 — Workflow Marketplace</h4>
+        <p>Pre-built automation templates organised by industry. SMEs browse, preview, and select workflows. "App Store" for document automation.</p>
+      </div>
+      <div class="card" style="margin-bottom: 12px; border-color: var(--amber);">
+        <h4>Layer 2 — Configuration Studio</h4>
+        <p>No-code setup wizard. Connect Google/Slack/email. Set business rules (approval thresholds, routing). Brand with company details.</p>
+      </div>
+      <div class="card" style="border-color: var(--blue);">
+        <h4>Layer 3 — Managed Runtime</h4>
+        <p>Capabara hosts and runs all workflows. Monitoring dashboard. Usage analytics. Auto-scaling. The SME never touches n8n directly.</p>
+      </div>
+    </div>
+    <div class="split-right">
+      <h4 style="color: var(--accent-bright); font-size: 0.85em; margin-bottom: 16px;">User Journey</h4>
+      <div class="flow" style="flex-direction: column; align-items: stretch;">
+        <div class="flow-step active" style="width: 100%;">SME signs up on Capabara</div>
+        <div style="text-align:center; color: var(--accent);">|</div>
+        <div class="flow-step" style="width: 100%;">Selects industry (e.g. Manufacturing)</div>
+        <div style="text-align:center; color: var(--accent);">|</div>
+        <div class="flow-step" style="width: 100%;">Browses recommended workflow bundles</div>
+        <div style="text-align:center; color: var(--accent);">|</div>
+        <div class="flow-step" style="width: 100%;">Guided setup: connects Gmail, GDrive, Slack</div>
+        <div style="text-align:center; color: var(--accent);">|</div>
+        <div class="flow-step" style="width: 100%;">Sets business rules (thresholds, routing)</div>
+        <div style="text-align:center; color: var(--accent);">|</div>
+        <div class="flow-step active" style="width: 100%;">Workflow goes live — monitored by Capabara</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 13: CAPABARA PRODUCT PACKAGING ============ -->
+<section>
+  <h3>Capabara Offering</h3>
+  <h2>Product Tiers on Platform</h2>
+  <div class="pricing-table">
+    <div class="pricing-card">
+      <h4>Capabara Lite</h4>
+      <p style="font-size:0.65em; color: var(--text-muted);">Self-serve</p>
+      <div class="price">$99</div>
+      <div class="price-sub">/month</div>
+      <ul>
+        <li>1 active workflow</li>
+        <li>Up to 500 docs/month</li>
+        <li>Email support</li>
+        <li>Basic dashboard</li>
+        <li>Google Workspace only</li>
+      </ul>
+      <p style="font-size: 0.6em; margin-top: 12px;"><strong style="color:var(--text-muted);">Target:</strong> Micro-SMEs, freelancers</p>
+    </div>
+    <div class="pricing-card featured">
+      <h4>Capabara Pro</h4>
+      <p style="font-size:0.65em; color: var(--text-muted);">MSG Pilot sweet spot</p>
+      <div class="price">$499</div>
+      <div class="price-sub">/month</div>
+      <ul>
+        <li>Up to 5 active workflows</li>
+        <li>Up to 5,000 docs/month</li>
+        <li>Priority support + Slack</li>
+        <li>Advanced analytics</li>
+        <li>Custom integrations</li>
+        <li>Quarterly training</li>
+      </ul>
+      <p style="font-size: 0.6em; margin-top: 12px;"><strong style="color:var(--green);">Target:</strong> SMEs using MSG pilots</p>
+    </div>
+    <div class="pricing-card">
+      <h4>Capabara Enterprise</h4>
+      <p style="font-size:0.65em; color: var(--text-muted);">Full managed service</p>
+      <div class="price">$1,500</div>
+      <div class="price-sub">/month</div>
+      <ul>
+        <li>Unlimited workflows</li>
+        <li>Unlimited documents</li>
+        <li>Dedicated account manager</li>
+        <li>Custom AI model training</li>
+        <li>SLA guarantee</li>
+        <li>On-site training</li>
+      </ul>
+      <p style="font-size: 0.6em; margin-top: 12px;"><strong style="color:var(--text-muted);">Target:</strong> Large SMEs, MNCs</p>
+    </div>
+  </div>
+  <p style="margin-top: 16px; text-align: center; font-size: 0.75em !important;">MSG pilot covers setup + first 12 months of Capabara Pro = <strong style="color:#fff;">$15K pilot value</strong> ($6.5K setup + $499 x 12 + training)</p>
+</section>
+
+<!-- ============ SLIDE 14: MSG PILOT ECONOMICS ============ -->
+<section>
+  <h3>Pilot Economics</h3>
+  <h2>MSG Pilot P&L per Company</h2>
+  <div class="split">
+    <div class="split-left">
+      <table>
+        <thead><tr><th>Item</th><th>Revenue</th><th>Cost</th></tr></thead>
+        <tbody>
+          <tr><td class="highlight">Pilot 1 — MSG Grant</td><td style="color:var(--green)">$15,000</td><td></td></tr>
+          <tr><td class="highlight">Pilot 2 — MSG Grant</td><td style="color:var(--green)">$15,000</td><td></td></tr>
+          <tr><td class="highlight">Pilot 3 — MSG Grant</td><td style="color:var(--green)">$15,000</td><td></td></tr>
+          <tr><td>Workflow setup (3 pilots)</td><td></td><td style="color:var(--red)">($8,000)</td></tr>
+          <tr><td>Platform costs (12 mo)</td><td></td><td style="color:var(--red)">($3,600)</td></tr>
+          <tr><td>Training delivery</td><td></td><td style="color:var(--red)">($2,400)</td></tr>
+          <tr><td>AI API costs (12 mo)</td><td></td><td style="color:var(--red)">($1,800)</td></tr>
+          <tr><td>Account management</td><td></td><td style="color:var(--red)">($2,400)</td></tr>
+          <tr style="border-top: 2px solid var(--accent);">
+            <td class="highlight" style="font-size:1.1em"><strong>Net per company</strong></td>
+            <td colspan="2" style="color:var(--green); font-size:1.3em; font-weight:700; text-align:center;">$26,800</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="split-right">
+      <div class="metric" style="margin-bottom: 16px;"><div class="number" style="color:var(--green);">59%</div><div class="label">Gross Margin per Company</div></div>
+      <div class="metric" style="margin-bottom: 16px;"><div class="number">$45K</div><div class="label">Total Grant per Company</div></div>
+      <div class="metric"><div class="number" style="color:var(--amber);">$1.5K</div><div class="label">SME Out-of-Pocket (10%)</div></div>
+      <p style="margin-top: 16px; font-size: 0.7em !important;">After pilot: SME continues on Capabara Pro at $499/mo = <strong style="color:#fff;">$5,988/yr recurring</strong> per client.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 15: SCALE MODEL ============ -->
+<section>
+  <h3>Scale Projection</h3>
+  <h2>10 Companies = $450K in Pilots</h2>
+  <div class="metrics-row">
+    <div class="metric"><div class="number">10</div><div class="label">SME Clients</div></div>
+    <div class="metric"><div class="number">30</div><div class="label">Total Pilots</div></div>
+    <div class="metric"><div class="number" style="color:var(--green);">$450K</div><div class="label">MSG Grant Revenue</div></div>
+    <div class="metric"><div class="number" style="color:var(--green);">$268K</div><div class="label">Net After Costs</div></div>
+  </div>
+  <table style="margin-top: 20px;">
+    <thead><tr><th>Phase</th><th>Timeline</th><th>Companies</th><th>Pilots</th><th>Revenue</th><th>Recurring ARR</th></tr></thead>
+    <tbody>
+      <tr><td class="highlight">Phase 1 — Prove</td><td>Q2 2026</td><td>3</td><td>9</td><td style="color:var(--green)">$135K</td><td>$18K</td></tr>
+      <tr><td class="highlight">Phase 2 — Scale</td><td>Q3-Q4 2026</td><td>7</td><td>21</td><td style="color:var(--green)">$315K</td><td>$42K</td></tr>
+      <tr><td class="highlight">Phase 3 — Expand</td><td>2027</td><td>20</td><td>60</td><td style="color:var(--green)">$900K</td><td>$120K</td></tr>
+    </tbody>
+  </table>
+  <p style="margin-top: 16px; font-size: 0.75em !important;">Recurring ARR from Capabara Pro subscriptions alone. Excludes training upsells (AIGP/CIPM at $130/pax) and additional workflow add-ons.</p>
+</section>
+
+<!-- ============ SLIDE 16: CAPABARA COMPETITIVE MOAT ============ -->
+<section>
+  <h3>Why Capabara Wins</h3>
+  <h2>Competitive Advantages</h2>
+  <div class="card-grid card-grid-2">
+    <div class="card">
+      <h4>Pre-built, not custom</h4>
+      <p>65 ready-made workflows vs competitors building from scratch. Faster time to value. Lower delivery risk. Higher margins.</p>
+    </div>
+    <div class="card">
+      <h4>MSG grant alignment</h4>
+      <p>$15K pilot pricing maps perfectly to MSG cap. 90% funded = near-zero barrier for SMEs. Stephen/ITE pipeline feeds leads.</p>
+    </div>
+    <div class="card">
+      <h4>Industry bundling</h4>
+      <p>3-pilot packages create lock-in. Each pilot builds on the last. Company exhausts full MSG allocation with you — not competitors.</p>
+    </div>
+    <div class="card">
+      <h4>Governance upsell</h4>
+      <p>PDPA/GDPR scanner workflows naturally lead to AIGP/CIPM certification training. Unique cross-sell that no pure automation vendor has.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SLIDE 17: CTA ============ -->
+<section>
+  <div class="cta-section">
+    <h3>Next Steps</h3>
+    <h2>From Deck to Deals</h2>
+    <p style="font-size: 0.9em !important;">Three actions to launch the MSG pilot program on Capabara</p>
+    <div style="margin-top: 32px;">
+      <ol class="numbered-list" style="text-align: left; max-width: 600px; margin: 0 auto;">
+        <li><strong style="color:#fff;">Pick 3 target industries</strong> — Manufacturing, Professional Services, and Healthcare have highest demand and best MSG fit</li>
+        <li><strong style="color:#fff;">Build 3 demo workflows</strong> — One "hero" workflow per industry, deployed on Capabara as live proof-of-concept</li>
+        <li><strong style="color:#fff;">Activate ITE/Stephen pipeline</strong> — Bring demo to first 3 SMEs, convert to MSG pilot applications</li>
+      </ol>
+    </div>
+    <div class="cta-buttons" style="margin-top: 32px;">
+      <div class="btn-outline">capabara.com</div>
+      <div class="btn-outline">Straits Interactive</div>
+      <div class="btn-outline">ITE MSG Program</div>
+    </div>
+  </div>
+</section>
+
+</div><!-- /slides -->
+</div><!-- /reveal -->
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.6.1/reveal.min.js"></script>
+<script>
+Reveal.initialize({
+  hash: true,
+  width: 1280,
+  height: 720,
+  margin: 0.04,
+  transition: 'fade',
+  transitionSpeed: 'fast',
+  backgroundTransition: 'fade',
+  center: false,
+  controls: true,
+  controlsTutorial: false,
+  progress: true,
+  slideNumber: 'c/t',
+});
+</script>
+</body>
+</html>
