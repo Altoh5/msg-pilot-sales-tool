@@ -343,8 +343,50 @@ const SALES_TIPS = [
   { title: "MSG Grant Pitch", tip: "'The government pays 90%. Your cost is $1,500 for a $15,000 AI transformation. Only X slots left this quarter.' Create urgency." }
 ];
 
+// Industry → relevant case study IDs + situational tips
+const INTEL_MAP = {
+  manufacturing: { cases: ['construction_invoice','budget_save','mvp_build'], primary: 'construction_invoice' },
+  professional_services: { cases: ['mvp_build','aviation_ceo','budget_save'], primary: 'mvp_build' },
+  healthcare: { cases: ['construction_invoice','budget_save','mvp_build'], primary: 'construction_invoice' },
+  hr_recruitment: { cases: ['whatsapp','mvp_build','budget_save'], primary: 'mvp_build' },
+  real_estate: { cases: ['housing_crm','construction_invoice','budget_save'], primary: 'housing_crm' },
+  logistics: { cases: ['aviation_ceo','construction_invoice','mvp_build'], primary: 'aviation_ceo' },
+  education: { cases: ['arabic','mvp_build','budget_save'], primary: 'arabic' },
+  general_sme: { cases: ['construction_invoice','whatsapp','budget_save'], primary: 'construction_invoice' }
+};
+
+// Situational coaching based on score patterns
+function getSituationalTips(tier, scores, industry) {
+  const tips = [];
+  const volScore = scores[0] || 0; // Q1: volume
+  const hoursScore = scores[2] || 0; // Q3: hours
+  const errorScore = scores[3] || 0; // Q4: error impact
+  const toolScore = scores[4] || 0; // Q5: current tools
+  const complexScore = scores[5] || 0; // Q6: document complexity
+
+  if (tier === 'HOT') {
+    tips.push({ icon:'🎯', title:'Strike while hot', tip:'This prospect has high volume AND high pain. Don\'t schedule a follow-up — demo NOW and close in the same meeting. Every day you wait, they get distracted.' });
+    if (complexScore >= 2) tips.push({ icon:'📄', title:'Use their worst doc', tip:'They have complex documents. Ask for one RIGHT NOW. Process it live. This is your "mic drop" moment — nothing else you say will be as convincing.' });
+    if (errorScore >= 2) tips.push({ icon:'💸', title:'Lead with error cost', tip:'They\'re bleeding money on errors. Quantify it: "If errors cost you $X per incident and you have Y incidents/month, that\'s $Z/year the AI eliminates."' });
+  } else if (tier === 'WARM') {
+    tips.push({ icon:'🎬', title:'Send a Loom first', tip:'Record a 3-minute Loom showing the hero app processing a sample document from their industry. Send it within 24 hours. Then book the live demo.' });
+    if (volScore <= 1) tips.push({ icon:'📈', title:'Volume is low — sell the future', tip:'Their volume is modest now. Pitch growth: "As you scale, this saves more every month. Start now while the MSG grant covers 90%."' });
+    if (toolScore <= 1) tips.push({ icon:'🔧', title:'They have existing tools', tip:'Don\'t position as replacement — position as enhancement. "This works alongside [their tool]. It handles the document processing that [tool] can\'t."' });
+    tips.push({ icon:'⏰', title:'Create urgency', tip:'"We have limited MSG pilot slots this quarter. I can hold one for you, but I need confirmation by [date]." Scarcity converts warm to hot.' });
+  } else {
+    tips.push({ icon:'📋', title:'Nurture, don\'t push', tip:'Low score means low pain or low volume right now. Add to quarterly newsletter. Check back when their situation changes.' });
+    tips.push({ icon:'🔄', title:'Ask for referrals', tip:'Even cold prospects know people: "This may not be the right fit for you now. Do you know anyone who processes a lot of [documents] who might benefit?"' });
+    if (hoursScore <= 1) tips.push({ icon:'💡', title:'Maybe wrong department', tip:'Low hours might mean you\'re talking to the wrong person. Ask: "Who in your company spends the MOST time on document processing?"' });
+  }
+
+  // Universal tips
+  if (toolScore >= 2) tips.push({ icon:'✅', title:'Easy integration signal', tip:'They use Google/basic tools — integration will be straightforward. Mention this: "Since you use [tool], we can have this running in days, not weeks."' });
+
+  return tips;
+}
+
 // ==================== STATE ====================
-const S = { tab:'qualify', industry:'', scores:{}, step:0, hourlyRate:35, hoursPerMonth:40, showResults:false, expandedCase:null, proposalIndustry:'' };
+const S = { tab:'qualify', industry:'', scores:{}, step:0, hourlyRate:35, hoursPerMonth:40, showResults:false, expandedCase:null, proposalIndustry:'', intelOpen:true };
 
 // ==================== RENDER ====================
 function renderTabs() {
@@ -522,6 +564,12 @@ function resultCard(ind, totalScore, maxScore) {
   else if (totalScore >= maxScore * 0.5) { tier='WARM'; cls='badge-warm'; rec='Strong potential — book demo within a week.'; next='Send Loom video, then schedule live demo.'; }
   else { tier='COLD'; cls='badge-cold'; rec='Low volume or pain — pass for now.'; next='Nurture list. Re-qualify in 3 months.'; }
 
+  // Get contextual intel
+  const intel = INTEL_MAP[S.industry] || INTEL_MAP.general_sme;
+  const primaryCase = CASE_STUDIES.find(c => c.id === intel.primary);
+  const otherCases = intel.cases.filter(id => id !== intel.primary).map(id => CASE_STUDIES.find(c => c.id === id)).filter(Boolean);
+  const sitTips = getSituationalTips(tier, S.scores, S.industry);
+
   return `
   <div class="card p-6 fade-in" style="box-shadow:0 0 40px ${tier==='HOT'?'rgba(34,197,94,0.08)':tier==='WARM'?'rgba(249,115,22,0.08)':'transparent'}">
     <div class="flex items-center gap-4 mb-6">
@@ -533,6 +581,91 @@ function resultCard(ind, totalScore, maxScore) {
       <div class="card-elevated p-4 rounded-xl"><div class="text-xs mb-2" style="color:var(--text-muted)">First Pilot</div><div class="font-semibold">${ind.pilotBundle[0].name}</div><div class="text-xs mt-1" style="color:var(--text-muted)">${ind.pilotBundle[0].desc}</div></div>
       <div class="card-elevated p-4 rounded-xl"><div class="text-xs mb-2" style="color:var(--text-muted)">Full Package</div><div class="font-semibold text-xl" style="color:var(--jade)">$45,000</div><div class="text-xs mt-1" style="color:var(--text-muted)">Client pays ~$4,500 (90% MSG)</div></div>
     </div>
+
+    <!-- ===== SALES INTEL PANEL ===== -->
+    <div class="mb-6" style="border:1px solid rgba(249,115,22,0.15);border-radius:16px;overflow:hidden">
+      <div class="px-5 py-3 flex items-center justify-between" style="background:rgba(249,115,22,0.06);border-bottom:1px solid rgba(249,115,22,0.1)">
+        <div class="flex items-center gap-2">
+          <div class="text-xs font-semibold uppercase tracking-widest" style="color:var(--accent)">Sales Intel</div>
+          <div class="text-xs" style="color:var(--text-muted)">— tailored to this prospect's scores</div>
+        </div>
+        <button onclick="S.intelOpen=!S.intelOpen;renderMain()" class="text-xs px-2 py-1 rounded" style="color:var(--accent);border:1px solid rgba(249,115,22,0.2)">${S.intelOpen===false ? 'Expand ↓' : 'Collapse ↑'}</button>
+      </div>
+
+      <!-- Situational coaching (always visible) -->
+      <div class="p-5">
+        <div class="text-xs font-semibold uppercase tracking-wider mb-3" style="color:var(--text-muted)">Your next moves</div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-5">
+          ${sitTips.slice(0,4).map(t => `
+            <div class="card-elevated p-3 rounded-xl flex gap-3 items-start">
+              <div class="text-lg flex-shrink-0 mt-0.5">${t.icon}</div>
+              <div><div class="text-sm font-semibold mb-0.5">${t.title}</div><div class="text-xs" style="color:var(--text-secondary);line-height:1.5">${t.tip}</div></div>
+            </div>
+          `).join('')}
+        </div>
+
+        <!-- Primary case study (always visible) -->
+        <div class="text-xs font-semibold uppercase tracking-wider mb-3" style="color:var(--text-muted)">Reference story to tell this client</div>
+        ${primaryCase ? `
+          <div class="card-elevated p-4 rounded-xl" style="border-color:rgba(249,115,22,0.15)">
+            <div class="flex justify-between items-start mb-2">
+              <div><div class="text-xs font-medium mb-0.5" style="color:var(--accent)">${primaryCase.industry}</div><div class="font-semibold">${primaryCase.title}</div></div>
+              <div class="text-xs px-2 py-0.5 rounded-full" style="background:rgba(249,115,22,0.1);color:#fb923c">${primaryCase.pricing}</div>
+            </div>
+            <div class="text-sm mb-2" style="color:var(--text-secondary)">${primaryCase.problem}</div>
+            <div class="text-sm mb-2" style="color:var(--jade)">${primaryCase.result}</div>
+            <div class="p-3 rounded-lg mt-2" style="background:rgba(249,115,22,0.04);border:1px solid rgba(249,115,22,0.1)">
+              <div class="text-xs font-semibold mb-1" style="color:var(--accent)">Tell them this</div>
+              <div class="text-sm italic" style="color:var(--text-secondary);line-height:1.6">"We helped a similar ${primaryCase.industry.toLowerCase()} company — ${primaryCase.result.toLowerCase()} Their setup took ${primaryCase.buildTime} and the ROI was clear from day one: ${primaryCase.roiCalc}."</div>
+            </div>
+          </div>
+        ` : ''}
+
+        <!-- More stories (expandable) -->
+        ${S.intelOpen !== false ? `
+          <div class="mt-4">
+            <div class="text-xs font-semibold uppercase tracking-wider mb-3" style="color:var(--text-muted)">More stories you can use</div>
+            <div class="space-y-3">
+              ${otherCases.map(cs => `
+                <div class="card-elevated p-4 rounded-xl cursor-pointer" onclick="this.querySelector('.detail').classList.toggle('hidden')">
+                  <div class="flex justify-between items-center">
+                    <div><div class="text-xs" style="color:var(--accent)">${cs.industry}</div><div class="text-sm font-semibold">${cs.title}</div></div>
+                    <div class="text-xs" style="color:var(--text-muted)">${cs.pricing} · ${cs.closeTime}</div>
+                  </div>
+                  <div class="detail hidden mt-3 pt-3" style="border-top:1px solid var(--border-subtle)">
+                    <div class="text-sm mb-1" style="color:var(--text-secondary)">${cs.problem}</div>
+                    <div class="text-sm mb-2" style="color:var(--jade)">${cs.result}</div>
+                    <div class="text-xs italic" style="color:var(--text-muted)">${cs.keyInsight}</div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+
+            <!-- Objection handlers contextual -->
+            <div class="text-xs font-semibold uppercase tracking-wider mt-5 mb-3" style="color:var(--text-muted)">If they push back</div>
+            <div class="space-y-2">
+              ${(tier==='HOT' ? [
+                ['"Let me think about it."', '"I understand. But with the MSG grant covering 90%, the risk is minimal. What specifically are you weighing? I might be able to address it right now."'],
+                ['"We\'re too busy right now."', '"That\'s exactly why — you\'re spending ${S.hoursPerMonth} hours/month on this. The sooner we automate it, the sooner your team gets that time back."']
+              ] : tier==='WARM' ? [
+                ['"Too expensive."', '"Your out-of-pocket is $1,500. You told me you\'re spending $${(S.hoursPerMonth*S.hourlyRate).toLocaleString()}/month on this manually. The pilot pays for itself in ${Math.max(1,Math.ceil(1500/(S.hoursPerMonth*S.hourlyRate*0.7)))} months."'],
+                ['"Need to check with my boss."', '"Totally understand. What if I prepared a one-page ROI summary for them? I can also join a 10-minute call to answer their questions directly."']
+              ] : [
+                ['"Not a priority right now."', '"Completely fair. Can I check back in Q3? The MSG grant has limited slots and I\'d hate for you to miss out when timing is right."'],
+                ['"We don\'t process enough documents."', '"Even at your current volume, the AI saves ${Math.round(S.hoursPerMonth*0.7)} hours/month. But more importantly — is there another department that processes more? I often find the real volume is somewhere unexpected."']
+              ]).map(([o,r]) => `
+                <div class="card-elevated p-3 rounded-xl">
+                  <div class="text-sm font-medium mb-1" style="color:#ef4444">${o}</div>
+                  <div class="text-sm italic" style="color:var(--jade)">${r}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        ` : ''}
+      </div>
+    </div>
+
+    <!-- Pilot Bundle -->
     <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-6">
       ${ind.pilotBundle.map((p,i) => `
         <div class="card-elevated p-4 rounded-xl" style="${i===0?'border-color:var(--accent)':''}">
@@ -543,6 +676,8 @@ function resultCard(ind, totalScore, maxScore) {
         </div>
       `).join('')}
     </div>
+
+    <!-- Closing Script -->
     <div class="card-elevated p-5 rounded-xl" style="border-color:rgba(34,197,94,0.2);background:rgba(34,197,94,0.03)">
       <div class="text-sm font-semibold mb-2" style="color:#6ee7a0">Closing Script</div>
       <div class="text-sm italic" style="color:var(--text-secondary);line-height:1.7">
@@ -695,7 +830,7 @@ function pageTips() {
 }
 
 // ==================== ACTIONS ====================
-function pickIndustry(k) { S.industry=k; S.scores={}; S.step=0; S.showResults=false; S.hoursPerMonth=40; S.hourlyRate=35; renderMain(); }
+function pickIndustry(k) { S.industry=k; S.scores={}; S.step=0; S.showResults=false; S.hoursPerMonth=40; S.hourlyRate=35; S.intelOpen=true; renderMain(); }
 function score(idx,val) { S.scores[idx]=val; renderMain(); }
 function wizNext(ts) { if(S.step<ts-1){S.step++;S.showResults=false;renderMain();} }
 function wizPrev() { if(S.step>0){S.step--;S.showResults=false;renderMain();} }
