@@ -174,9 +174,9 @@ const INDUSTRIES = {
     heroDesc: "Upload Invoice → Extract Line Items → Match Against POs → Generate Discrepancy Report",
     workflows: ["Invoice Data Extraction","Purchase Order Processor","Three-Way Invoice Matcher","BOM Version Reconciler","Supplier Certificate Monitor","Quote Comparison & Vendor Selection","Expense Report Processor","Warranty Document Tracker","Shipping Document Processor","Customs Documentation Validator"],
     pilotBundle: [
-      { name: "Smart Invoice Processing", price: 15000, desc: "Auto-extract, validate, match invoices to POs. Handles 50-200 invoices/month." },
-      { name: "Vendor & Supply Chain Intelligence", price: 15000, desc: "Quote comparison, supplier cert monitoring, customs doc validation." },
-      { name: "Financial Operations Suite", price: 15000, desc: "Expense reports, bank statement analysis, tax document organization." }
+      { name: "Smart Invoice Processing", price: 30000, desc: "Auto-extract, validate, match invoices to POs. Handles 50-200 invoices/month." },
+      { name: "Vendor & Supply Chain Intelligence", price: 30000, desc: "Quote comparison, supplier cert monitoring, customs doc validation." },
+      { name: "Financial Operations Suite", price: 30000, desc: "Expense reports, bank statement analysis, tax document organization." }
     ],
     questions: [
       { q: "How many invoices or POs do you process monthly?", hint: "Volume drives ROI — more docs = bigger win", labels: ["Under 10","10 – 50","50 – 200","200 +"] },
@@ -193,9 +193,9 @@ const INDUSTRIES = {
     heroDesc: "Upload Contract → Extract Key Clauses → Flag Risk Areas → Generate Risk Summary",
     workflows: ["Contract Review & Risk Analysis","NDA Compliance Checker","RFP/RFQ Proposal Generator","GDPR Compliance Scanner","Regulatory Compliance Checker","M&A Contract Review","Whitepaper/Report Summarizer","Competitor Analysis Extractor"],
     pilotBundle: [
-      { name: "Smart Contract Review", price: 15000, desc: "Auto-extract clauses, flag risks, generate compliance reports for contracts & NDAs." },
-      { name: "Compliance Intelligence", price: 15000, desc: "GDPR/regulatory scanning, compliance monitoring across document sets." },
-      { name: "Business Development Suite", price: 15000, desc: "RFP response generation, competitor analysis, proposal automation." }
+      { name: "Smart Contract Review", price: 30000, desc: "Auto-extract clauses, flag risks, generate compliance reports for contracts & NDAs." },
+      { name: "Compliance Intelligence", price: 30000, desc: "GDPR/regulatory scanning, compliance monitoring across document sets." },
+      { name: "Business Development Suite", price: 30000, desc: "RFP response generation, competitor analysis, proposal automation." }
     ],
     questions: [
       { q: "How many contracts or NDAs do you review monthly?", hint: "Volume = qualification strength", labels: ["Under 5","5 – 15","15 – 40","40 +"] },
@@ -212,9 +212,9 @@ const INDUSTRIES = {
     heroDesc: "Upload Claim → Extract Patient & Procedure Data → Validate Codes → Generate Submission Package",
     workflows: ["Insurance Claim Processor","Insurance Pre-Authorization","Patient Intake Processor","Patient Referral Processor","Medical Records Intake","Medical Bill Analyzer","Lab Results Extractor","HIPAA Compliance Scanner","Extract Trial Data PDFs"],
     pilotBundle: [
-      { name: "Claims & Billing Intelligence", price: 15000, desc: "Auto-process insurance claims, pre-auth requests, and medical bill analysis." },
-      { name: "Patient Flow Automation", price: 15000, desc: "Intake forms, referral processing, records management." },
-      { name: "Compliance & Clinical Support", price: 15000, desc: "HIPAA scanning, lab results routing, clinical trial data extraction." }
+      { name: "Claims & Billing Intelligence", price: 30000, desc: "Auto-process insurance claims, pre-auth requests, and medical bill analysis." },
+      { name: "Patient Flow Automation", price: 30000, desc: "Intake forms, referral processing, records management." },
+      { name: "Compliance & Clinical Support", price: 30000, desc: "HIPAA scanning, lab results routing, clinical trial data extraction." }
     ],
     questions: [
       { q: "How many claims or patient documents per month?", hint: "Volume is the primary qualifier", labels: ["Under 20","20 – 50","50 – 200","200 +"] },
@@ -231,9 +231,9 @@ const INDUSTRIES = {
     heroDesc: "Paste Job Description → Upload CVs → AI Scoring & Ranking → Generate Shortlist Report",
     workflows: ["Resume Parser","Resume Job Match Scorer","Resume Optimizer & Job Match Scorer","Job Application Processor","Employee Onboarding Processor"],
     pilotBundle: [
-      { name: "Smart Recruitment Suite", price: 15000, desc: "Resume parsing, AI-powered candidate scoring, job matching." },
-      { name: "Employee Lifecycle Automation", price: 15000, desc: "Onboarding document processing, policy compliance checking." },
-      { name: "HR Analytics & Compliance", price: 15000, desc: "Workforce analytics, training record management, compliance reporting." }
+      { name: "Smart Recruitment Suite", price: 30000, desc: "Resume parsing, AI-powered candidate scoring, job matching." },
+      { name: "Employee Lifecycle Automation", price: 30000, desc: "Onboarding document processing, policy compliance checking." },
+      { name: "HR Analytics & Compliance", price: 30000, desc: "Workforce analytics, training record management, compliance reporting." }
     ],
     questions: [
       { q: "How many CVs or applications do you process monthly?", hint: "High volume = easy qualification", labels: ["Under 20","20 – 50","50 – 200","200 +"] },
@@ -250,9 +250,9 @@ const INDUSTRIES = {
     heroDesc: "Upload Lease → Extract Key Terms → Flag Unusual Clauses → Generate Tenant Summary",
     workflows: ["Lease Agreement Analyzer","Commercial Lease Abstraction","Property Listing Extractor","Title Deed Risk Scorer","Closing Document Validator","Mortgage Application Validator","FinCEN Real Estate Reporter"],
     pilotBundle: [
-      { name: "Smart Lease Intelligence", price: 15000, desc: "Auto-analyze leases, extract key terms, flag risks for commercial & residential." },
-      { name: "Transaction Document Suite", price: 15000, desc: "Title deed analysis, closing doc validation, mortgage application processing." },
-      { name: "Property Operations & Compliance", price: 15000, desc: "Listing extraction, FinCEN reporting, property portfolio analytics." }
+      { name: "Smart Lease Intelligence", price: 30000, desc: "Auto-analyze leases, extract key terms, flag risks for commercial & residential." },
+      { name: "Transaction Document Suite", price: 30000, desc: "Title deed analysis, closing doc validation, mortgage application processing." },
+      { name: "Property Operations & Compliance", price: 30000, desc: "Listing extraction, FinCEN reporting, property portfolio analytics." }
     ],
     questions: [
       { q: "How many leases or property documents do you handle monthly?", hint: "Volume is your key qualifier", labels: ["Under 5","5 – 15","15 – 30","30 +"] },
@@ -269,9 +269,9 @@ const INDUSTRIES = {
     heroDesc: "Upload BOL/Customs Docs → Extract Shipment Data → Cross-Validate → Generate Compliance Report",
     workflows: ["Shipping Document Processor","Bill of Lading Tracker","Customs Documentation Validator","Supplier Certificate Monitor","Warranty Document Tracker"],
     pilotBundle: [
-      { name: "Smart Shipping Intelligence", price: 15000, desc: "BOL tracking, shipping doc processing, customs validation." },
-      { name: "Supply Chain Compliance", price: 15000, desc: "Supplier cert monitoring, warranty tracking, vendor compliance." },
-      { name: "Trade Document Automation", price: 15000, desc: "Cross-border documentation, regulatory compliance, trade analytics." }
+      { name: "Smart Shipping Intelligence", price: 30000, desc: "BOL tracking, shipping doc processing, customs validation." },
+      { name: "Supply Chain Compliance", price: 30000, desc: "Supplier cert monitoring, warranty tracking, vendor compliance." },
+      { name: "Trade Document Automation", price: 30000, desc: "Cross-border documentation, regulatory compliance, trade analytics." }
     ],
     questions: [
       { q: "How many shipping documents do you process monthly?", hint: "Volume qualifies the opportunity", labels: ["Under 10","10 – 30","30 – 100","100 +"] },
@@ -288,9 +288,9 @@ const INDUSTRIES = {
     heroDesc: "Upload Transcripts → Extract Grades & Credits → Validate Requirements → Generate Evaluation Report",
     workflows: ["Education Transcript Processor","International Transcript Evaluator","Accreditation Document Assembler","Syllabus Processor","Academic Paper Finder","Research Paper Analyzer","Thesis/Dissertation Research Assistant"],
     pilotBundle: [
-      { name: "Student Records Intelligence", price: 15000, desc: "Transcript processing, international credit evaluation, records automation." },
-      { name: "Accreditation & Curriculum Suite", price: 15000, desc: "Accreditation doc assembly, syllabus processing, compliance reporting." },
-      { name: "Research & Knowledge Management", price: 15000, desc: "Academic paper finding, research analysis, thesis support tools." }
+      { name: "Student Records Intelligence", price: 30000, desc: "Transcript processing, international credit evaluation, records automation." },
+      { name: "Accreditation & Curriculum Suite", price: 30000, desc: "Accreditation doc assembly, syllabus processing, compliance reporting." },
+      { name: "Research & Knowledge Management", price: 30000, desc: "Academic paper finding, research analysis, thesis support tools." }
     ],
     questions: [
       { q: "How many transcripts or student documents per term?", hint: "Seasonal volume creates urgency", labels: ["Under 50","50 – 150","150 – 500","500 +"] },
@@ -307,9 +307,9 @@ const INDUSTRIES = {
     heroDesc: "Upload Vendor Quotes → Extract Pricing & Terms → Compare Side-by-Side → Generate Recommendation",
     workflows: ["Quote Comparison & Vendor Selection","Expense Report Processor","Receipt Scanner & Tax Organizer","Bank Statement Analyzer","Financial Report Analyzer","SOP Document Processor","Product Manual QA Bot","Newsletter/PDF Extractor","Ebook Chapter Summarizer"],
     pilotBundle: [
-      { name: "Smart Finance Operations", price: 15000, desc: "Invoice processing, expense reports, bank statement analysis, tax organization." },
-      { name: "Vendor & Procurement Intelligence", price: 15000, desc: "Quote comparison, vendor selection, purchase order automation." },
-      { name: "Knowledge & Document Management", price: 15000, desc: "SOP processing, product manual Q&A, document summarization." }
+      { name: "Smart Finance Operations", price: 30000, desc: "Invoice processing, expense reports, bank statement analysis, tax organization." },
+      { name: "Vendor & Procurement Intelligence", price: 30000, desc: "Quote comparison, vendor selection, purchase order automation." },
+      { name: "Knowledge & Document Management", price: 30000, desc: "SOP processing, product manual Q&A, document summarization." }
     ],
     questions: [
       { q: "How many documents does your team process monthly?", hint: "Any document type counts", labels: ["Under 10","10 – 50","50 – 200","200 +"] },
@@ -333,14 +333,14 @@ const CASE_STUDIES = [
 ];
 
 const SALES_TIPS = [
-  { title: "The Problem Calculator", tip: "Do this LIVE on the call: Hours/month × hourly cost = monthly waste. Then show: $15K pilot (90% funded = $1,500 out of pocket) vs annual savings. Make the math undeniable." },
+  { title: "The Problem Calculator", tip: "Do this LIVE on the call: Hours/month × hourly cost = monthly waste. Then show: $30K pilot (90% funded = $3,000 out of pocket) vs annual savings. Make the math undeniable." },
   { title: "Process Their Worst Doc", tip: "Always ask: 'What's the document your team dreads most?' Process it live in Capabara. Show the chain running. 'Your staff spends X hours on this. The AI did it in 30 seconds.'" },
   { title: "The 52% Objection Converter", tip: "When they say no, ask: 'What would need to be true for this to work for you?' Converts 52% of rejections by uncovering the real constraint." },
-  { title: "MVP → Expand Strategy", tip: "Never pitch the full $45K upfront. Start with one $15K pilot. Prove value in 30 days. Then expand." },
+  { title: "MVP → Expand Strategy", tip: "Never pitch the full $90K upfront. Start with one $30K pilot. Prove value in 30 days. Then expand." },
   { title: "Target Decision Makers", tip: "Always sell to the person with sign-off authority. If your contact says 'I need to check,' ask to join that conversation." },
   { title: "The 3-Message Outreach", tip: "1) 'Noticed you struggle with [X]. Mind if I share something?' 2) 'Built automation for this. Want a 10-min demo?' 3) 'Tuesday or Thursday?'" },
   { title: "5-Day Delivery", tip: "Day 1: Core running. Day 2: Test with real data. Day 3: Loom walkthrough. Day 4: Handoff. Day 5: Testimonial request." },
-  { title: "MSG Grant Pitch", tip: "'The government pays 90%. Your cost is $1,500 for a $15,000 AI transformation. Only X slots left this quarter.' Create urgency." }
+  { title: "MSG Grant Pitch", tip: "'The government pays 90%. Your cost is $3,000 for a $30,000 AI transformation. Only X slots left this quarter.' Create urgency." }
 ];
 
 // Industry → relevant case study IDs + situational tips
@@ -538,7 +538,7 @@ function roiCalculator(ind) {
 
   const m = S.hoursPerMonth * S.hourlyRate;
   const a = m * 12;
-  const roi = Math.round(((a * 0.7) - 1500) / 1500 * 100);
+  const roi = Math.round(((a * 0.7) - 3000) / 3000 * 100);
   return `
   <div class="card-elevated p-6">
     <div class="flex items-center gap-3 mb-1">
@@ -567,7 +567,7 @@ function roiCalculator(ind) {
       </div>
       <div class="card-elevated p-4 rounded-xl">
         <div class="text-xs mb-1" style="color:var(--text-muted)">Pilot cost (pocket)</div>
-        <div class="text-xl font-bold" style="color:var(--accent)">$1,500</div>
+        <div class="text-xl font-bold" style="color:var(--accent)">$3,000</div>
         <div class="text-xs" style="color:var(--text-muted)">90% MSG funded</div>
       </div>
       <div class="card-elevated p-4 rounded-xl">
@@ -600,7 +600,7 @@ function resultCard(ind, totalScore, maxScore) {
     <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
       <div class="card-elevated p-4 rounded-xl"><div class="text-xs mb-2" style="color:var(--text-muted)">Demo App</div><div class="font-semibold" style="color:var(--accent)">${ind.heroApp}</div><div class="text-xs mt-1" style="color:var(--text-muted)">${ind.heroDesc}</div></div>
       <div class="card-elevated p-4 rounded-xl"><div class="text-xs mb-2" style="color:var(--text-muted)">First Pilot</div><div class="font-semibold">${ind.pilotBundle[0].name}</div><div class="text-xs mt-1" style="color:var(--text-muted)">${ind.pilotBundle[0].desc}</div></div>
-      <div class="card-elevated p-4 rounded-xl"><div class="text-xs mb-2" style="color:var(--text-muted)">Full Package</div><div class="font-semibold text-xl" style="color:var(--jade)">$45,000</div><div class="text-xs mt-1" style="color:var(--text-muted)">Client pays ~$4,500 (90% MSG)</div></div>
+      <div class="card-elevated p-4 rounded-xl"><div class="text-xs mb-2" style="color:var(--text-muted)">Full Package</div><div class="font-semibold text-xl" style="color:var(--jade)">$90,000</div><div class="text-xs mt-1" style="color:var(--text-muted)">Client pays ~$9,000 (90% MSG)</div></div>
     </div>
 
     <!-- ===== SALES INTEL PANEL ===== -->
@@ -669,7 +669,7 @@ function resultCard(ind, totalScore, maxScore) {
                 ['"Let me think about it."', '"I understand. But with the MSG grant covering 90%, the risk is minimal. What specifically are you weighing? I might be able to address it right now."'],
                 ['"We\'re too busy right now."', '"That\'s exactly why — you\'re spending ${S.hoursPerMonth} hours/month on this. The sooner we automate it, the sooner your team gets that time back."']
               ] : tier==='WARM' ? [
-                ['"Too expensive."', '"Your out-of-pocket is $1,500. You told me you\'re spending $${(S.hoursPerMonth*S.hourlyRate).toLocaleString()}/month on this manually. The pilot pays for itself in ${Math.max(1,Math.ceil(1500/(S.hoursPerMonth*S.hourlyRate*0.7)))} months."'],
+                ['"Too expensive."', '"Your out-of-pocket is $3,000. You told me you\'re spending $${(S.hoursPerMonth*S.hourlyRate).toLocaleString()}/month on this manually. The pilot pays for itself in ${Math.max(1,Math.ceil(3000/(S.hoursPerMonth*S.hourlyRate*0.7)))} months."'],
                 ['"Need to check with my boss."', '"Totally understand. What if I prepared a one-page ROI summary for them? I can also join a 10-minute call to answer their questions directly."']
               ] : [
                 ['"Not a priority right now."', '"Completely fair. Can I check back in Q3? The MSG grant has limited slots and I\'d hate for you to miss out when timing is right."'],
@@ -705,7 +705,7 @@ function resultCard(ind, totalScore, maxScore) {
         "Based on what you've told me, your team spends ${S.hoursPerMonth} hours/month on this — that's
         <strong style="color:var(--text-primary)">$${(S.hoursPerMonth * S.hourlyRate).toLocaleString()}/month</strong> in labor costs.
         Our AI processes these in seconds. The government covers 90% through MSG, so your investment is just
-        <strong style="color:var(--text-primary)">$1,500</strong> for a $15,000 transformation.
+        <strong style="color:var(--text-primary)">$3,000</strong> for a $30,000 transformation.
         Can I show you how it works with YOUR actual documents?"
       </div>
     </div>
@@ -724,7 +724,7 @@ function pageDashboard() {
     <h1 class="text-3xl mb-8 tracking-tight">Dashboard — ${ind.icon} ${ind.name}</h1>
     ${resultSection ? `<div class="mb-8">${resultSection}</div>` : ''}
     <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-      ${[[pct+'%','Score',pct>=75?'var(--jade)':pct>=50?'var(--accent)':'#ef4444'],['$'+aw.toLocaleString(),'Annual Waste','#ef4444'],['$'+sv.toLocaleString(),'Projected Savings','var(--jade)'],[Math.round((sv-1500)/1500*100)+'%','Year 1 ROI','var(--accent)']].map(([v,l,c])=>
+      ${[[pct+'%','Score',pct>=75?'var(--jade)':pct>=50?'var(--accent)':'#ef4444'],['$'+aw.toLocaleString(),'Annual Waste','#ef4444'],['$'+sv.toLocaleString(),'Projected Savings','var(--jade)'],[Math.round((sv-3000)/3000*100)+'%','Year 1 ROI','var(--accent)']].map(([v,l,c])=>
         `<div class="card p-5 text-center"><div class="text-3xl font-bold" style="color:${c}">${v}</div><div class="text-xs mt-1" style="color:var(--text-muted)">${l}</div></div>`
       ).join('')}
     </div>
@@ -737,7 +737,7 @@ function pageDashboard() {
       </div>
       <div class="card p-6">
         <div class="text-xs font-semibold uppercase tracking-widest mb-4" style="color:var(--text-muted)">Pilot Economics</div>
-        ${[['Pilot Value','$15,000',''],['MSG Covers 90%','$13,500','var(--jade)'],['Client Pays','$1,500','var(--accent)'],['Max Pilots','3',''],['Max per Company','$45,000','var(--jade)'],['Recurring','$499 – $1,900/mo','']].map(([l,v,c])=>
+        ${[['Pilot Value','$30,000',''],['MSG Covers 90%','$27,000','var(--jade)'],['Client Pays','$3,000','var(--accent)'],['Max Pilots','3',''],['Max per Company','$90,000','var(--jade)'],['Recurring','$499 – $1,900/mo','']].map(([l,v,c])=>
           `<div class="flex justify-between py-2.5 text-sm" style="border-bottom:1px solid var(--border-subtle)"><span style="color:var(--text-muted)">${l}</span><span class="font-semibold" ${c?`style="color:${c}"`:''} >${v}</span></div>`
         ).join('')}
       </div>
@@ -763,14 +763,14 @@ function pageProposals() {
         </div>
       </div>
       <div class="mb-8"><div class="text-xs font-semibold uppercase tracking-widest mb-3" style="color:var(--accent)">Executive Summary</div>
-        <p class="text-sm leading-relaxed" style="color:var(--text-secondary)">A 3-phase AI automation pilot using Singapore's MSG grant (90% funded). Gain document processing capabilities for ${ind.name.toLowerCase()}, reducing manual time by 60-80%. Total: <strong style="color:var(--text-primary)">$45,000</strong> — your cost: <strong style="color:var(--text-primary)">$4,500</strong>.</p>
+        <p class="text-sm leading-relaxed" style="color:var(--text-secondary)">A 3-phase AI automation pilot using Singapore's MSG grant (90% funded). Gain document processing capabilities for ${ind.name.toLowerCase()}, reducing manual time by 60-80%. Total: <strong style="color:var(--text-primary)">$90,000</strong> — your cost: <strong style="color:var(--text-primary)">$9,000</strong>.</p>
       </div>
       <div class="mb-8"><div class="text-xs font-semibold uppercase tracking-widest mb-3" style="color:var(--accent)">Pilot Phases</div>
         ${ind.pilotBundle.map((p,i)=>`<div class="card-elevated p-5 rounded-xl mb-3" style="border-left:3px solid ${['var(--accent)','var(--signal-med)','var(--jade)'][i]}"><div class="flex justify-between"><div><div class="text-xs mb-1" style="color:var(--text-muted)">Phase ${i+1} — ${['Month 1-2','Month 3-4','Month 5-6'][i]}</div><div class="font-semibold">${p.name}</div><div class="text-sm mt-1" style="color:var(--text-muted)">${p.desc}</div></div><div class="text-right"><div class="text-lg font-bold">$${p.price.toLocaleString()}</div><div class="text-xs" style="color:var(--jade)">You pay $${(p.price*0.1).toLocaleString()}</div></div></div></div>`).join('')}
       </div>
       <div class="mb-8"><div class="text-xs font-semibold uppercase tracking-widest mb-3" style="color:var(--accent)">Investment</div>
         <div class="card-elevated rounded-xl overflow-hidden"><table class="w-full text-sm">
-          ${[['Total pilot value','$45,000',''],['MSG grant (90%)','-$40,500','var(--jade)'],['Your investment','$4,500','var(--accent)'],['Post-pilot monthly','$499 – $1,900/mo',''],['Est. annual savings','$'+(S.hoursPerMonth*S.hourlyRate*12*0.7).toLocaleString(),'var(--jade)']].map(([l,v,c])=>
+          ${[['Total pilot value','$90,000',''],['MSG grant (90%)','-$81,000','var(--jade)'],['Your investment','$9,000','var(--accent)'],['Post-pilot monthly','$499 – $1,900/mo',''],['Est. annual savings','$'+(S.hoursPerMonth*S.hourlyRate*12*0.7).toLocaleString(),'var(--jade)']].map(([l,v,c])=>
             `<tr style="border-bottom:1px solid var(--border-subtle)"><td class="p-3" style="color:var(--text-muted)">${l}</td><td class="p-3 text-right font-semibold" ${c?`style="color:${c}"`:''} >${v}</td></tr>`).join('')}
         </table></div>
       </div>
@@ -809,7 +809,7 @@ function pageCaseStudies() {
     <div class="card p-6 mt-6">
       <div class="text-xs font-semibold uppercase tracking-widest mb-4" style="color:var(--text-muted)">Pricing Reference (Duy Bui)</div>
       <div class="grid grid-cols-3 gap-4">
-        ${[['Starter','$500','$100/mo','Simple automations',false],['Standard','$1,500','$250/mo','Multi-step workflows',true],['Premium','$2,500','$500/mo','Complex systems',false]].map(([t,s,m,d,hl])=>`
+        ${[['Starter','$500','$100/mo','Simple automations',false],['Standard','$3,000','$250/mo','Multi-step workflows',true],['Premium','$2,500','$500/mo','Complex systems',false]].map(([t,s,m,d,hl])=>`
           <div class="card-elevated rounded-xl p-4 text-center" ${hl?'style="border-color:var(--accent)"':''}>
             <div class="text-xs font-semibold uppercase tracking-wider mb-2" style="color:${hl?'var(--accent)':'var(--text-muted)'}">${t}</div>
             <div class="text-2xl font-bold">${s}</div><div class="text-xs" style="color:var(--text-muted)">setup</div>
@@ -817,7 +817,7 @@ function pageCaseStudies() {
             <div class="text-xs mt-2" style="color:var(--text-muted)">${d}</div>
           </div>`).join('')}
       </div>
-      <div class="text-xs text-center mt-4" style="color:var(--text-muted)">Our MSG pilots: $15K each (govt covers $13.5K). Post-pilot: $499–$1,900/mo.</div>
+      <div class="text-xs text-center mt-4" style="color:var(--text-muted)">Our MSG pilots: $30K each (govt covers $27K). Post-pilot: $499–$1,900/mo.</div>
     </div>
   </div>`;
 }
@@ -834,7 +834,7 @@ function pageTips() {
       <div class="text-xs font-semibold uppercase tracking-widest mb-4" style="color:var(--text-muted)">Objection Handling</div>
       <div class="space-y-3">
         ${[
-          ['"Too expensive."','"Your out-of-pocket is $1,500 — the government covers 90%."'],
+          ['"Too expensive."','"Your out-of-pocket is $3,000 — the government covers 90%."'],
           ['"Not ready yet."','"I can hold a pilot slot. What month works better?"'],
           ['"Prove it first."','"Let me process your worst document right now. 30 seconds."'],
           ['"Need boss approval."','"Happy to join that call. What questions will they have?"'],
@@ -846,7 +846,7 @@ function pageTips() {
     <div class="card p-6">
       <div class="text-xs font-semibold uppercase tracking-widest mb-4" style="color:var(--text-muted)">15-Minute Call Script</div>
       <div class="space-y-4">
-        ${[['0 – 2 min','Rapport','"I help [industry] companies automate document processing — saving 60-80% of manual effort."'],['2 – 8 min','Discovery','Run through the 6 questions. Score mentally. Note the specific numbers.'],['8 – 10 min','Calculator','"You\'re spending [X hrs] at [$Y/hr] — that\'s $[Z]/month in waste."'],['10 – 13 min','Live Demo','"Send me your worst document now." Process live. "30 seconds vs X hours."'],['13 – 15 min','Close','"Government covers 90%. $1,500 out of pocket. X slots left. Shall we start?"']
+        ${[['0 – 2 min','Rapport','"I help [industry] companies automate document processing — saving 60-80% of manual effort."'],['2 – 8 min','Discovery','Run through the 6 questions. Score mentally. Note the specific numbers.'],['8 – 10 min','Calculator','"You\'re spending [X hrs] at [$Y/hr] — that\'s $[Z]/month in waste."'],['10 – 13 min','Live Demo','"Send me your worst document now." Process live. "30 seconds vs X hours."'],['13 – 15 min','Close','"Government covers 90%. $3,000 out of pocket. X slots left. Shall we start?"']
         ].map(([t,p,s])=>`<div class="flex gap-4"><div class="w-20 flex-shrink-0"><div class="text-xs font-semibold" style="color:var(--accent)">${t}</div><div class="text-xs" style="color:var(--text-muted)">${p}</div></div><div class="text-sm" style="color:var(--text-secondary)">${s}</div></div>`).join('')}
       </div>
     </div>
@@ -867,7 +867,7 @@ function calcUpdate() {
   const e=id=>document.getElementById(id);
   if(e('calc-monthly'))e('calc-monthly').textContent='$'+m.toLocaleString();
   if(e('calc-annual'))e('calc-annual').textContent='$'+(m*12).toLocaleString();
-  if(e('calc-roi'))e('calc-roi').textContent=Math.round(((m*12*0.7)-1500)/1500*100)+'%';
+  if(e('calc-roi'))e('calc-roi').textContent=Math.round(((m*12*0.7)-3000)/3000*100)+'%';
 }
 
 // ==================== INIT ====================
