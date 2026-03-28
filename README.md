@@ -60,8 +60,29 @@ Straits Interactive's playbook for deploying AI document automation workflows to
 8. **Sales & Marketing** (4 workflows) — Niche
 9. **Operations** (4 workflows) — Niche
 
+## Platform
+
+**Capabara 2.0** (capabara.com) — AI tool harness with ToolSense routing, Tool Chain orchestration, Wizard builder, AI Governance (ISO 5338/42001), and multi-LLM support.
+
+**Key decision:** n8n NOT needed for MSG pilots. Tool Chain handles multi-step workflows for SME volumes. n8n reserved as premium add-on ($500/mo) for enterprise clients (100+ docs/day).
+
 ## Quick Links
 
+### Presentations & Decks
 - **Strategy deck:** `presentations/decks/sme-ai-automation-strategy.html`
-- **Workflow source:** `workflows/n8n-workflows/`
+- **Capabara integration:** `presentations/decks/capabara-integration-strategy.html`
+- **Sales playbook deck:** `presentations/decks/sales-playbook-and-hero-apps.html`
+
+### Interactive Sales Tools
+- **🎯 Sales Qualification Tool:** `presentations/apps/sales-qualification-tool.html` — Industry dropdown, discovery questions, ROI calculator, scoring dashboard, proposal generator, case studies
+- **🚀 Hero App Prototypes:** `presentations/apps/hero-app-prototypes.html` — 6 hero apps with Tool Chain diagrams, chat simulations, sample outputs, demo scripts
+
+### Analysis
+- **Capabara capabilities:** `analysis/capabara-revised-capabilities.md`
+- **Wizard competitive analysis:** `analysis/wizard-competitive-analysis.md`
+- **Integration analysis:** `analysis/capabara-integration-analysis.md`
+
+### Source Data
+- **Workflow templates:** `workflows/n8n-workflows/` (65 JSON files)
+- **Capabara docs:** `sources/research/` (5 PDFs)
 - **Pilot bundles:** `pilots/`

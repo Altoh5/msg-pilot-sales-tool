@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Capabara x SME Automation — Integration Strategy</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.6.1/reveal.min.css">
+<style>
+:root {
+  --bg: #0a0a0a; --surface: rgba(255,255,255,0.03); --border: rgba(123,143,168,0.25);
+  --accent: #7b8fa8; --accent-bright: #a3b8d0; --text: #e8e8e8; --text-muted: #888;
+  --green: #4ade80; --amber: #fbbf24; --red: #f87171; --blue: #60a5fa; --purple: #a78bfa; --cyan: #22d3ee;
+  --orange: #fb923c;
+}
+.reveal { font-family: 'Inter', sans-serif; color: var(--text); }
+.reveal .slides { text-align: left; }
+.reveal .slides section { padding: 40px 60px; }
+.reveal h1 { font-family: 'Playfair Display', serif; font-style: italic; font-size: 2.4em; font-weight: 700; line-height: 1.15; margin-bottom: 0.3em; color: #fff; }
+.reveal h2 { font-family: 'Playfair Display', serif; font-size: 1.7em; font-weight: 700; margin-bottom: 0.4em; color: #fff; }
+.reveal h3 { font-family: 'Inter', sans-serif; font-size: 1.1em; font-weight: 600; color: var(--accent-bright); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.6em; }
+.reveal p { font-size: 0.85em; line-height: 1.6; color: var(--text-muted); max-width: 800px; }
+.reveal .slide-background { background: var(--bg); }
+.card-grid { display: grid; gap: 16px; margin-top: 20px; }
+.card-grid-2 { grid-template-columns: 1fr 1fr; }
+.card-grid-3 { grid-template-columns: 1fr 1fr 1fr; }
+.card-grid-4 { grid-template-columns: 1fr 1fr 1fr 1fr; }
+.card { border: 1px solid var(--border); padding: 20px; background: var(--surface); transition: all 0.3s; }
+.card:hover { background: rgba(123,143,168,0.08); border-color: var(--accent); }
+.card h4 { font-size: 0.9em; font-weight: 600; color: #fff; margin: 0 0 8px; }
+.card p { font-size: 0.72em; margin: 0; color: var(--text-muted); line-height: 1.5; }
+.card .tag { display: inline-block; font-size: 0.6em; padding: 2px 8px; border: 1px solid var(--border); margin-right: 4px; margin-top: 8px; color: var(--accent-bright); font-family: 'JetBrains Mono', monospace; }
+.tag.green { border-color: rgba(74,222,128,0.3); color: var(--green); }
+.tag.amber { border-color: rgba(251,191,36,0.3); color: var(--amber); }
+.tag.red { border-color: rgba(248,113,113,0.3); color: var(--red); }
+.tag.blue { border-color: rgba(96,165,250,0.3); color: var(--blue); }
+.tag.purple { border-color: rgba(167,139,250,0.3); color: var(--purple); }
+.tag.orange { border-color: rgba(251,146,60,0.3); color: var(--orange); }
+.metrics-row { display: flex; gap: 24px; margin: 24px 0; }
+.metric { flex: 1; text-align: center; border: 1px solid var(--border); padding: 20px 12px; }
+.metric .number { font-family: 'Playfair Display', serif; font-size: 2em; font-weight: 700; color: #fff; }
+.metric .label { font-size: 0.65em; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.1em; margin-top: 4px; }
+.reveal table { width: 100%; border-collapse: collapse; font-size: 0.65em; margin-top: 16px; }
+.reveal table th { font-weight: 600; color: var(--accent-bright); text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.85em; padding: 10px 12px; border-bottom: 1px solid var(--accent); text-align: left; }
+.reveal table td { padding: 10px 12px; border-bottom: 1px solid rgba(255,255,255,0.05); color: var(--text-muted); vertical-align: top; }
+.reveal table tr:hover td { background: var(--surface); }
+.highlight { color: #fff !important; font-weight: 500; }
+.badge { display: inline-block; font-size: 0.6em; padding: 3px 10px; font-family: 'JetBrains Mono', monospace; }
+.badge-green { border: 1px solid rgba(74,222,128,0.4); color: var(--green); }
+.badge-amber { border: 1px solid rgba(251,191,36,0.4); color: var(--amber); }
+.badge-red { border: 1px solid rgba(248,113,113,0.4); color: var(--red); }
+.badge-blue { border: 1px solid rgba(96,165,250,0.4); color: var(--blue); }
+.badge-orange { border: 1px solid rgba(251,146,60,0.4); color: var(--orange); }
+.split { display: flex; gap: 40px; align-items: flex-start; }
+.split-left { flex: 1; }
+.split-right { flex: 1; }
+.reveal ul { list-style: none; padding: 0; }
+.reveal ul li { font-size: 0.8em; color: var(--text-muted); padding: 6px 0; padding-left: 20px; position: relative; line-height: 1.5; }
+.reveal ul li::before { content: '—'; position: absolute; left: 0; color: var(--accent); }
+.numbered-list { counter-reset: item; list-style: none; padding: 0; }
+.numbered-list li { counter-increment: item; font-size: 0.8em; color: var(--text-muted); padding: 12px 0; padding-left: 36px; position: relative; border-bottom: 1px solid rgba(255,255,255,0.04); line-height: 1.5; }
+.numbered-list li::before { content: counter(item, decimal-leading-zero); position: absolute; left: 0; font-family: 'JetBrains Mono', monospace; color: var(--accent); font-size: 0.85em; }
+.section-divider { display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; height: 100%; }
+.section-divider h2 { font-size: 2.2em; margin-bottom: 0.2em; }
+.section-divider p { max-width: 500px; text-align: center; }
+.flow { display: flex; align-items: center; gap: 8px; margin: 12px 0; flex-wrap: wrap; }
+.flow-step { border: 1px solid var(--border); padding: 10px 14px; font-size: 0.68em; color: var(--text-muted); text-align: center; }
+.flow-step.green { border-color: rgba(74,222,128,0.4); color: var(--green); }
+.flow-step.amber { border-color: rgba(251,191,36,0.4); color: var(--amber); }
+.flow-step.red { border-color: rgba(248,113,113,0.4); color: var(--red); }
+.flow-step.blue { border-color: rgba(96,165,250,0.4); color: var(--blue); }
+.flow-step.active { border-color: var(--accent); color: #fff; background: rgba(123,143,168,0.1); }
+.flow-arrow { color: var(--accent); font-size: 1em; }
+.subtitle { font-size: 1em !important; color: var(--accent-bright) !important; font-weight: 300; margin-bottom: 30px; }
+.mini-stat { display: inline-flex; align-items: baseline; gap: 6px; margin-right: 20px; }
+.mini-stat .val { font-family: 'Playfair Display', serif; font-size: 1.4em; color: #fff; }
+.mini-stat .lbl { font-size: 0.65em; color: var(--text-muted); }
+.cta-section { text-align: center; padding: 60px 40px; }
+.cta-section h2 { text-align: center; }
+.cta-section p { text-align: center; margin: 0 auto; }
+.btn-outline { border: 1px solid var(--accent); color: var(--accent-bright); padding: 12px 28px; font-size: 0.8em; font-family: 'Inter', sans-serif; text-decoration: none; display: inline-block; margin: 8px; }
+
+/* Architecture diagram */
+.arch-box { border: 1px solid var(--border); padding: 16px; margin: 6px 0; position: relative; }
+.arch-box.cap { border-color: var(--orange); background: rgba(251,146,60,0.05); }
+.arch-box.api { border-color: var(--blue); background: rgba(96,165,250,0.05); }
+.arch-box.ext { border-color: var(--purple); background: rgba(167,139,250,0.05); }
+.arch-label { font-size: 0.6em; font-family: 'JetBrains Mono', monospace; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 6px; }
+.arch-label.orange { color: var(--orange); }
+.arch-label.blue { color: var(--blue); }
+.arch-label.purple { color: var(--purple); }
+
+/* Capability matrix */
+.cap-yes { color: var(--green); }
+.cap-no { color: var(--red); }
+.cap-partial { color: var(--amber); }
+
+/* Tier banner */
+.tier-banner { display: flex; align-items: center; gap: 16px; padding: 16px 20px; border: 1px solid var(--border); margin-bottom: 16px; }
+.tier-number { font-family: 'Playfair Display', serif; font-size: 2.5em; font-weight: 700; line-height: 1; }
+.tier-info h4 { margin: 0; color: #fff; font-size: 0.95em; }
+.tier-info p { margin: 4px 0 0; font-size: 0.7em; }
+
+/* prompt box */
+.prompt-box { background: rgba(255,255,255,0.03); border: 1px solid var(--border); padding: 16px; font-family: 'JetBrains Mono', monospace; font-size: 0.6em; color: var(--text-muted); line-height: 1.7; margin-top: 12px; white-space: pre-wrap; }
+.prompt-box .key { color: var(--orange); }
+.prompt-box .val { color: var(--green); }
+.prompt-box .comment { color: #555; }
+</style>
+</head>
+<body>
+<div class="reveal">
+<div class="slides">
+
+<!-- SLIDE 1: TITLE -->
+<section>
+  <h3>Integration Strategy</h3>
+  <h1>Capabara x 65 SME<br>Automation Workflows</h1>
+  <p class="subtitle">How to deploy document automation on a chat-based AI platform</p>
+  <div style="margin-top: 40px;">
+    <span class="mini-stat"><span class="val">65</span><span class="lbl">Workflows</span></span>
+    <span class="mini-stat"><span class="val">3</span><span class="lbl">Integration Tiers</span></span>
+    <span class="mini-stat"><span class="val">12</span><span class="lbl">Deploy Today</span></span>
+    <span class="mini-stat"><span class="val">5</span><span class="lbl">APIs to Add</span></span>
+  </div>
+</section>
+
+<!-- SLIDE 2: THE REALITY CHECK -->
+<section>
+  <h3>Honest Assessment</h3>
+  <h2>What Capabara Can and Can't Do</h2>
+  <div class="split">
+    <div class="split-left">
+      <h4 style="color: var(--green); font-size: 0.85em; margin-bottom: 12px;">What Capabara Has</h4>
+      <table>
+        <tbody>
+          <tr><td class="cap-yes">+</td><td class="highlight">System prompts</td><td>Full control per tool</td></tr>
+          <tr><td class="cap-yes">+</td><td class="highlight">Form inputs</td><td>Text, Multi-Text, Dropdown</td></tr>
+          <tr><td class="cap-yes">+</td><td class="highlight">Media tags</td><td>YouTube, images, GDrive</td></tr>
+          <tr><td class="cap-yes">+</td><td class="highlight">Multi-LLM</td><td>GPT-4o, Claude, Gemini, Llama</td></tr>
+          <tr><td class="cap-yes">+</td><td class="highlight">Tool marketplace</td><td>Browse, copy, share</td></tr>
+          <tr><td class="cap-yes">+</td><td class="highlight">Activity Toolkit</td><td>Classes + onboarding</td></tr>
+          <tr><td class="cap-yes">+</td><td class="highlight">APIs available</td><td>Tavily, Firecrawl, VAPI</td></tr>
+          <tr><td class="cap-yes">+</td><td class="highlight">Enterprise security</td><td>ISO 27001, SOC 2, AES-256</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="split-right">
+      <h4 style="color: var(--red); font-size: 0.85em; margin-bottom: 12px;">What the n8n Workflows Need</h4>
+      <table>
+        <tbody>
+          <tr><td class="cap-no">x</td><td class="highlight">Event triggers</td><td>Gmail/Drive watch</td></tr>
+          <tr><td class="cap-no">x</td><td class="highlight">PDF extraction</td><td>Parse uploaded files</td></tr>
+          <tr><td class="cap-no">x</td><td class="highlight">Spreadsheet write</td><td>Log to Google Sheets</td></tr>
+          <tr><td class="cap-no">x</td><td class="highlight">Email notifications</td><td>Send alerts/approvals</td></tr>
+          <tr><td class="cap-no">x</td><td class="highlight">Approval routing</td><td>Conditional branching</td></tr>
+          <tr><td class="cap-no">x</td><td class="highlight">Scheduled runs</td><td>Automated processing</td></tr>
+          <tr><td class="cap-no">x</td><td class="highlight">Multi-step chains</td><td>Sequential orchestration</td></tr>
+          <tr><td class="cap-no">x</td><td class="highlight">File upload in chat</td><td>Drag-and-drop documents</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <p style="margin-top: 16px; font-size: 0.75em !important;"><strong style="color:var(--amber);">Key insight:</strong> Capabara is a <strong style="color:#fff;">chat-based AI tool builder</strong>. n8n workflows are <strong style="color:#fff;">event-driven automation pipelines</strong>. Different paradigms — but we can bridge them.</p>
+</section>
+
+<!-- SLIDE 3: THREE APPROACHES -->
+<section>
+  <div class="section-divider">
+    <h3>The Strategy</h3>
+    <h2>Three Integration Tiers</h2>
+    <p>From "deploy today" to "full automation" — a phased roadmap that matches Capabara's evolution</p>
+  </div>
+</section>
+
+<!-- SLIDE 4: TIER 1 -->
+<section>
+  <div class="tier-banner" style="border-color: var(--green);">
+    <div class="tier-number" style="color: var(--green);">01</div>
+    <div class="tier-info">
+      <h4>AI Analyst Tools — Deploy Today</h4>
+      <p>Pure Capabara capability tools. No extra APIs. User provides input via form fields, AI analyzes, chat returns structured output.</p>
+    </div>
+    <div style="margin-left: auto;"><span class="badge badge-green">12 TOOLS</span> <span class="badge badge-green">ZERO INFRA</span></div>
+  </div>
+
+  <div class="card-grid card-grid-4">
+    <div class="card">
+      <h4>Contract Reviewer</h4>
+      <p>Paste contract text. Dropdown: contract type. AI flags risks, unusual clauses, missing protections.</p>
+      <span class="tag green">Ready</span>
+    </div>
+    <div class="card">
+      <h4>Resume Screener</h4>
+      <p>Paste resume + job description. AI scores fit, identifies gaps, recommends interview questions.</p>
+      <span class="tag green">Ready</span>
+    </div>
+    <div class="card">
+      <h4>PDPA/GDPR Checker</h4>
+      <p>Paste privacy policy or data practice description. AI audits against PDPA/GDPR requirements.</p>
+      <span class="tag green">Ready</span>
+    </div>
+    <div class="card">
+      <h4>Competitor Analyzer</h4>
+      <p>Input competitor name + industry. Uses Tavily search to generate competitive intelligence report.</p>
+      <span class="tag green">Ready</span>
+    </div>
+    <div class="card">
+      <h4>Meeting Summarizer</h4>
+      <p>Paste transcript or notes. AI extracts action items, decisions, owners, deadlines.</p>
+      <span class="tag green">Ready</span>
+    </div>
+    <div class="card">
+      <h4>RFP Drafter</h4>
+      <p>Input requirements via form. AI generates structured RFP/RFQ response with win themes.</p>
+      <span class="tag green">Ready</span>
+    </div>
+    <div class="card">
+      <h4>SOP Reviewer</h4>
+      <p>Paste SOP text. AI checks for gaps, compliance issues, clarity problems. Suggests improvements.</p>
+      <span class="tag green">Ready</span>
+    </div>
+    <div class="card">
+      <h4>NDA Checker</h4>
+      <p>Paste NDA text. Dropdown: your role (disclosing/receiving). AI flags one-sided or risky terms.</p>
+      <span class="tag green">Ready</span>
+    </div>
+    <div class="card">
+      <h4>Job Description Writer</h4>
+      <p>Input role, level, industry. AI generates compliant, inclusive JD with skills matrix.</p>
+      <span class="tag green">Ready</span>
+    </div>
+    <div class="card">
+      <h4>Product Q&A Bot</h4>
+      <p>Paste product manual text. Creates interactive Q&A assistant for that product.</p>
+      <span class="tag green">Ready</span>
+    </div>
+    <div class="card">
+      <h4>Research Summarizer</h4>
+      <p>Paste paper abstract or full text. AI generates structured summary, key findings, limitations.</p>
+      <span class="tag green">Ready</span>
+    </div>
+    <div class="card">
+      <h4>Expense Categorizer</h4>
+      <p>Paste receipt data or expense list. AI categorizes, flags tax-deductible items, calculates totals.</p>
+      <span class="tag green">Ready</span>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 5: TIER 1 EXAMPLE -->
+<section>
+  <h3>Tier 1 Example</h3>
+  <h2>Contract Review Tool — Capabara Setup</h2>
+  <div class="split">
+    <div class="split-left">
+      <h4 style="color: var(--orange); font-size: 0.8em; margin-bottom: 8px;">Tool Configuration</h4>
+      <div class="prompt-box"><span class="comment">// FORM INPUTS</span>
+<span class="key">{field1}</span> = Dropdown: <span class="val">"Contract Type"</span>
+  Options: NDA, Service Agreement, Lease,
+  Employment, Vendor, Partnership
+
+<span class="key">{field2}</span> = Dropdown: <span class="val">"Your Role"</span>
+  Options: Party A (drafting), Party B (reviewing)
+
+<span class="key">{field3}</span> = Dropdown: <span class="val">"Industry"</span>
+  Options: Technology, Healthcare, Finance,
+  Manufacturing, Professional Services
+
+<span class="key">{field4}</span> = Multi-Text: <span class="val">"Paste contract text"</span></div>
+    </div>
+    <div class="split-right">
+      <h4 style="color: var(--orange); font-size: 0.8em; margin-bottom: 8px;">System Prompt (Hidden)</h4>
+      <div class="prompt-box"><span class="comment">// SYSTEM PROMPT</span>
+You are a senior contract analyst specializing
+in <span class="key">{field3}</span> contracts.
+
+Analyze this <span class="key">{field1}</span> from the perspective
+of <span class="key">{field2}</span>.
+
+<span class="val">OUTPUT FORMAT:</span>
+1. Executive Summary (2-3 sentences)
+2. Risk Assessment (High/Medium/Low per clause)
+3. Unusual or Missing Clauses
+4. Compliance Flags (PDPA, industry-specific)
+5. Negotiation Recommendations
+6. Overall Risk Score (1-10)
+
+<span class="val">CONTRACT TEXT:</span>
+<span class="key">{field4}</span></div>
+    </div>
+  </div>
+  <p style="margin-top: 12px; font-size: 0.7em !important;"><strong style="color:#fff;">Model:</strong> Claude 3.5 Sonnet via OpenRouter | <strong style="color:#fff;">Temperature:</strong> 0.2 | <strong style="color:#fff;">Max tokens:</strong> 4000</p>
+</section>
+
+<!-- SLIDE 6: TIER 2 -->
+<section>
+  <div class="tier-banner" style="border-color: var(--amber);">
+    <div class="tier-number" style="color: var(--amber);">02</div>
+    <div class="tier-info">
+      <h4>Smart Document Tools — Add PDF + File Upload</h4>
+      <p>One API addition (PDF extraction) unlocks 18 more tools. User uploads document, AI processes it automatically.</p>
+    </div>
+    <div style="margin-left: auto;"><span class="badge badge-amber">+18 TOOLS</span> <span class="badge badge-amber">1 API</span></div>
+  </div>
+
+  <div class="split">
+    <div class="split-left">
+      <h4 style="color: var(--amber); font-size: 0.85em; margin-bottom: 12px;">What to Build</h4>
+      <div class="arch-box api">
+        <div class="arch-label blue">Required: PDF Extraction API</div>
+        <p style="font-size: 0.72em;">Options: <strong style="color:#fff;">PDF.co</strong> ($0.01/page), <strong style="color:#fff;">AWS Textract</strong> ($0.015/page), or <strong style="color:#fff;">LlamaParse</strong> (free tier available)</p>
+        <p style="font-size: 0.72em;">User uploads PDF in chat. API extracts text + tables. Injected into system prompt. LLM analyzes.</p>
+      </div>
+      <div class="arch-box cap" style="margin-top: 12px;">
+        <div class="arch-label orange">Required: File Upload in Chat</div>
+        <p style="font-size: 0.72em;">Allow drag-and-drop of PDF/images into the chat window. Currently only supports media tag links. This is the #1 UX improvement needed.</p>
+      </div>
+      <div class="arch-box" style="margin-top: 12px; border-color: var(--green);">
+        <div class="arch-label" style="color:var(--green);">Alternative: GPT-4o Vision (No API Needed)</div>
+        <p style="font-size: 0.72em;">GPT-4o can read images of documents. User screenshots/photos invoice or receipt. Works today but less accurate than text extraction.</p>
+      </div>
+    </div>
+    <div class="split-right">
+      <h4 style="color: var(--amber); font-size: 0.85em; margin-bottom: 12px;">18 Tools Unlocked</h4>
+      <table>
+        <tbody>
+          <tr><td class="highlight">Invoice Data Extractor</td><td><span class="badge badge-green">Finance</span></td></tr>
+          <tr><td class="highlight">Resume Parser (PDF)</td><td><span class="badge badge-blue">HR</span></td></tr>
+          <tr><td class="highlight">Lease Agreement Analyzer</td><td><span class="badge badge-amber">Real Estate</span></td></tr>
+          <tr><td class="highlight">Medical Bill Analyzer</td><td><span class="badge badge-red">Healthcare</span></td></tr>
+          <tr><td class="highlight">Bank Statement Analyzer</td><td><span class="badge badge-green">Finance</span></td></tr>
+          <tr><td class="highlight">Insurance Claim Reviewer</td><td><span class="badge badge-red">Healthcare</span></td></tr>
+          <tr><td class="highlight">Tax Document Classifier</td><td><span class="badge badge-green">Finance</span></td></tr>
+          <tr><td class="highlight">Shipping Doc Processor</td><td><span class="badge badge-amber">Logistics</span></td></tr>
+          <tr><td class="highlight">Transcript Evaluator</td><td><span class="badge badge-blue">Education</span></td></tr>
+          <tr><td class="highlight">Financial Report Analyzer</td><td><span class="badge badge-green">Finance</span></td></tr>
+          <tr><td class="highlight">Mortgage App Reviewer</td><td><span class="badge badge-amber">Real Estate</span></td></tr>
+          <tr><td class="highlight">Lab Results Interpreter</td><td><span class="badge badge-red">Healthcare</span></td></tr>
+          <tr><td class="highlight">Whitepaper Summarizer</td><td><span class="badge badge-blue">Research</span></td></tr>
+          <tr><td class="highlight">Customs Doc Checker</td><td><span class="badge badge-amber">Logistics</span></td></tr>
+          <tr><td class="highlight">Supplier Cert Validator</td><td><span class="badge badge-amber">Procurement</span></td></tr>
+          <tr><td>+ 3 more</td><td></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 7: TIER 3 -->
+<section>
+  <div class="tier-banner" style="border-color: var(--red);">
+    <div class="tier-number" style="color: var(--red);">03</div>
+    <div class="tier-info">
+      <h4>Full Automation Tools — Add Sheets + Email + Webhooks</h4>
+      <p>Three more APIs unlock the remaining 35 workflows with storage, notifications, and external triggers.</p>
+    </div>
+    <div style="margin-left: auto;"><span class="badge badge-red">+35 TOOLS</span> <span class="badge badge-red">3 APIs</span></div>
+  </div>
+
+  <div class="card-grid card-grid-3">
+    <div class="card" style="border-color: var(--green);">
+      <h4>Google Sheets API</h4>
+      <p>Read/write spreadsheet data. Log processed invoices, track expenses, store extracted data. Free Google API.</p>
+      <span class="tag green">FREE</span>
+      <span class="tag">Unlocks 25 tools</span>
+    </div>
+    <div class="card" style="border-color: var(--blue);">
+      <h4>Email / SendGrid API</h4>
+      <p>Send notification emails. Approval alerts, processing confirmations, exception reports. Already in Capabara stack.</p>
+      <span class="tag green">IN STACK</span>
+      <span class="tag">Unlocks 20 tools</span>
+    </div>
+    <div class="card" style="border-color: var(--purple);">
+      <h4>Webhook / Zapier API</h4>
+      <p>Trigger external automations. Connect to Slack, CRM, ERP. Enable event-driven workflows from Capabara output.</p>
+      <span class="tag amber">~$20/mo</span>
+      <span class="tag">Unlocks 15 tools</span>
+    </div>
+  </div>
+
+  <h4 style="color: var(--text-muted); font-size: 0.8em; margin-top: 20px;">Example: Invoice Processing with Full Automation</h4>
+  <div class="flow">
+    <div class="flow-step amber">User uploads invoice PDF</div>
+    <div class="flow-arrow">&#8594;</div>
+    <div class="flow-step blue">PDF API extracts text</div>
+    <div class="flow-arrow">&#8594;</div>
+    <div class="flow-step active">LLM extracts structured data</div>
+    <div class="flow-arrow">&#8594;</div>
+    <div class="flow-step green">Sheets API logs invoice</div>
+    <div class="flow-arrow">&#8594;</div>
+    <div class="flow-step red">Email API notifies approver</div>
+  </div>
+  <div class="flow">
+    <div class="flow-step amber">Auto-validates math</div>
+    <div class="flow-arrow">&#8594;</div>
+    <div class="flow-step blue">Checks PO match via Sheets</div>
+    <div class="flow-arrow">&#8594;</div>
+    <div class="flow-step active">Routes by amount threshold</div>
+    <div class="flow-arrow">&#8594;</div>
+    <div class="flow-step green">Webhook triggers Slack alert</div>
+  </div>
+  <p style="margin-top: 12px; font-size: 0.7em !important;">This recreates the full n8n invoice workflow — but inside Capabara's chat interface.</p>
+</section>
+
+<!-- SLIDE 8: API RECOMMENDATIONS -->
+<section>
+  <h3>Recommendations for Kevin & Robin</h3>
+  <h2>5 APIs to Add to Capabara</h2>
+  <p>Priority order. Each unlocks a tier of revenue-generating tools.</p>
+  <table style="margin-top: 16px;">
+    <thead>
+      <tr><th>#</th><th>API</th><th>Cost</th><th>Tools Unlocked</th><th>Revenue Impact</th><th>Difficulty</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="highlight">1</td>
+        <td class="highlight">PDF extraction (LlamaParse / PDF.co)</td>
+        <td>$0.01-0.05/page</td>
+        <td style="color:var(--green)">+18 tools</td>
+        <td style="color:var(--green)">HIGH — core value prop</td>
+        <td><span class="badge badge-amber">Medium</span></td>
+      </tr>
+      <tr>
+        <td class="highlight">2</td>
+        <td class="highlight">Google Sheets API</td>
+        <td>Free</td>
+        <td style="color:var(--green)">+25 tools</td>
+        <td style="color:var(--green)">HIGH — data persistence</td>
+        <td><span class="badge badge-green">Easy</span></td>
+      </tr>
+      <tr>
+        <td class="highlight">3</td>
+        <td class="highlight">SendGrid (expose to tools)</td>
+        <td>Already paying</td>
+        <td style="color:var(--green)">+20 tools</td>
+        <td style="color:var(--amber)">MED — notifications</td>
+        <td><span class="badge badge-green">Easy</span></td>
+      </tr>
+      <tr>
+        <td class="highlight">4</td>
+        <td class="highlight">File upload in chat</td>
+        <td>Dev time only</td>
+        <td style="color:var(--green)">UX for all tools</td>
+        <td style="color:var(--green)">HIGH — removes friction</td>
+        <td><span class="badge badge-amber">Medium</span></td>
+      </tr>
+      <tr>
+        <td class="highlight">5</td>
+        <td class="highlight">Webhook / Zapier integration</td>
+        <td>~$20/mo</td>
+        <td style="color:var(--amber)">+15 tools</td>
+        <td style="color:var(--amber)">MED — external triggers</td>
+        <td><span class="badge badge-amber">Medium</span></td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="metrics-row" style="margin-top: 20px;">
+    <div class="metric"><div class="number" style="color:var(--green);">12</div><div class="label">Tools Today</div></div>
+    <div class="metric"><div class="number" style="color:var(--amber);">30</div><div class="label">With PDF API</div></div>
+    <div class="metric"><div class="number" style="color:var(--orange);">65</div><div class="label">With All 5 APIs</div></div>
+  </div>
+</section>
+
+<!-- SLIDE 9: WHAT CAPABARA CAN'T DO -->
+<section>
+  <h3>Limitations to Acknowledge</h3>
+  <h2>What Capabara Won't Replace</h2>
+  <div class="split">
+    <div class="split-left">
+      <h4 style="color: var(--red); font-size: 0.85em; margin-bottom: 12px;">Gaps Even After All APIs</h4>
+      <div class="card" style="border-color: var(--red); margin-bottom: 12px;">
+        <h4>No Background Automation</h4>
+        <p>Capabara requires user initiation. Can't watch Gmail for new invoices and auto-process. User must open the tool each time.</p>
+        <span class="tag red">Fundamental limit</span>
+      </div>
+      <div class="card" style="border-color: var(--red); margin-bottom: 12px;">
+        <h4>No Multi-Step Orchestration</h4>
+        <p>Each Capabara tool is a single conversation. Can't chain: extract → validate → route → approve → notify as separate steps.</p>
+        <span class="tag red">Architecture limit</span>
+      </div>
+      <div class="card" style="border-color: var(--amber);">
+        <h4>No Batch Processing</h4>
+        <p>Can't process 50 invoices at once. One document per conversation. Fine for low-volume SMEs, not for high-volume ops.</p>
+        <span class="tag amber">Scale limit</span>
+      </div>
+    </div>
+    <div class="split-right">
+      <h4 style="color: var(--green); font-size: 0.85em; margin-bottom: 12px;">Recommended Solutions</h4>
+      <div class="card" style="border-color: var(--green); margin-bottom: 12px;">
+        <h4>Solution: n8n as Backend</h4>
+        <p>For clients needing full automation, deploy n8n alongside Capabara. Capabara = user-facing tools. n8n = background automation. Capabara triggers n8n via webhooks.</p>
+        <span class="tag green">Hybrid model</span>
+      </div>
+      <div class="card" style="border-color: var(--green); margin-bottom: 12px;">
+        <h4>Solution: "Process Now" Pattern</h4>
+        <p>Position as "analyst assistant" not "auto-pilot." User opens tool when they have a document to process. Acceptable for SMEs doing 5-20 docs/day.</p>
+        <span class="tag green">Reframe value prop</span>
+      </div>
+      <div class="card" style="border-color: var(--green);">
+        <h4>Solution: Scheduled Digests</h4>
+        <p>Add a simple scheduler: "Process all files in this GDrive folder at 9am daily." Bridges the gap between manual and full automation.</p>
+        <span class="tag amber">Feature request</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 10: MSG PILOT REPACKAGING -->
+<section>
+  <h3>MSG Pilot Repackaging</h3>
+  <h2>What a $15K Pilot Looks Like on Capabara</h2>
+  <div class="split">
+    <div class="split-left">
+      <h4 style="color: var(--orange); font-size: 0.85em; margin-bottom: 12px;">Pilot Deliverables</h4>
+      <ol class="numbered-list">
+        <li><strong style="color:#fff;">3-5 custom Capabara tools</strong> — configured for the SME's specific industry and workflows</li>
+        <li><strong style="color:#fff;">System prompts + form inputs</strong> — tailored to their document types, validation rules, terminology</li>
+        <li><strong style="color:#fff;">Workspace setup</strong> — user accounts, tool visibility, Activity Toolkit configuration</li>
+        <li><strong style="color:#fff;">Knowledge base integration</strong> — company-specific rules embedded in system prompts</li>
+        <li><strong style="color:#fff;">Training (half-day)</strong> — how to use tools, how to create new tools, prompt engineering basics</li>
+        <li><strong style="color:#fff;">12 months Capabara Pro</strong> — platform access, support, updates</li>
+        <li><strong style="color:#fff;">Quarterly health checks</strong> — usage review, prompt optimization, new tool recommendations</li>
+      </ol>
+    </div>
+    <div class="split-right">
+      <h4 style="color: var(--orange); font-size: 0.85em; margin-bottom: 12px;">Cost Breakdown</h4>
+      <table>
+        <thead><tr><th>Item</th><th>Value</th></tr></thead>
+        <tbody>
+          <tr><td class="highlight">Tool configuration (3-5 tools)</td><td>$4,000</td></tr>
+          <tr><td class="highlight">Prompt engineering + testing</td><td>$2,000</td></tr>
+          <tr><td class="highlight">Workspace setup + onboarding</td><td>$1,000</td></tr>
+          <tr><td class="highlight">Training delivery (half-day)</td><td>$1,500</td></tr>
+          <tr><td class="highlight">Capabara Pro (12 months)</td><td>$5,988</td></tr>
+          <tr><td class="highlight">Quarterly health checks (4x)</td><td>$500</td></tr>
+          <tr><td style="border-top: 1px solid var(--accent);"><strong style="color:#fff; font-size:1.1em;">Total Pilot Value</strong></td>
+              <td style="border-top: 1px solid var(--accent); color:var(--green); font-size:1.3em; font-weight:700;">$14,988</td></tr>
+        </tbody>
+      </table>
+      <p style="margin-top: 12px; font-size: 0.7em !important;">SME pays ~$1,500 (10%). MSG covers $13,500. Your cost to deliver: ~$6,000. <strong style="color:var(--green);">Margin: ~$9,000 (60%)</strong></p>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 11: ROADMAP -->
+<section>
+  <h3>Implementation Roadmap</h3>
+  <h2>From Today to Full Platform</h2>
+  <table>
+    <thead>
+      <tr><th>Phase</th><th>Timeline</th><th>What</th><th>Tools Available</th><th>Revenue</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><span class="badge badge-green">NOW</span></td>
+        <td class="highlight">Week 1-2</td>
+        <td>Build 12 Tier 1 tools on Capabara as-is. No API changes needed.</td>
+        <td style="color:var(--green)">12 tools</td>
+        <td>Start MSG pilot sales</td>
+      </tr>
+      <tr>
+        <td><span class="badge badge-amber">NEXT</span></td>
+        <td class="highlight">Month 2-3</td>
+        <td>Kevin adds PDF extraction API + file upload. Build 18 Tier 2 tools.</td>
+        <td style="color:var(--amber)">30 tools</td>
+        <td>Full pilot delivery</td>
+      </tr>
+      <tr>
+        <td><span class="badge badge-orange">THEN</span></td>
+        <td class="highlight">Month 4-6</td>
+        <td>Add Google Sheets + SendGrid exposure. Build Tier 3 tools.</td>
+        <td style="color:var(--orange)">50 tools</td>
+        <td>Upsell existing clients</td>
+      </tr>
+      <tr>
+        <td><span class="badge badge-red">FUTURE</span></td>
+        <td class="highlight">Month 7-12</td>
+        <td>Add webhooks + n8n backend for premium clients needing full automation.</td>
+        <td style="color:var(--red)">65 tools</td>
+        <td>Enterprise tier launch</td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="metrics-row" style="margin-top: 24px;">
+    <div class="metric"><div class="number" style="color:var(--green);">12</div><div class="label">Deploy This Month</div></div>
+    <div class="metric"><div class="number" style="color:var(--amber);">30</div><div class="label">By Month 3</div></div>
+    <div class="metric"><div class="number" style="color:var(--orange);">65</div><div class="label">By Year End</div></div>
+    <div class="metric"><div class="number">$450K</div><div class="label">MSG Pipeline</div></div>
+  </div>
+</section>
+
+<!-- SLIDE 12: CTA -->
+<section>
+  <div class="cta-section">
+    <h3>Immediate Actions</h3>
+    <h2>What to Do Monday</h2>
+    <div style="margin-top: 24px;">
+      <ol class="numbered-list" style="text-align: left; max-width: 650px; margin: 0 auto;">
+        <li><strong style="color:#fff;">Build 3 hero tools on Capabara today</strong> — Contract Reviewer, Invoice Analyzer (paste mode), PDPA Checker. These need zero platform changes.</li>
+        <li><strong style="color:#fff;">Brief Kevin on PDF API priority</strong> — LlamaParse or PDF.co integration unlocks 18 more tools. This is the single highest-leverage platform improvement.</li>
+        <li><strong style="color:#fff;">Request file upload in chat</strong> — The biggest UX gap. Users expect drag-and-drop. Media tags via Google Drive links add too much friction.</li>
+        <li><strong style="color:#fff;">Pitch first MSG pilot to Stephen</strong> — Use the "General SME" bundle (Finance + HR + Ops). Position as "AI Capability Building" not just "document processing."</li>
+        <li><strong style="color:#fff;">Demo at next ITE engagement</strong> — Show live Capabara tool analyzing a contract. The chat interface is actually more impressive to SME owners than an n8n flowchart.</li>
+      </ol>
+    </div>
+    <div style="margin-top: 28px;">
+      <span class="btn-outline">capabara.com</span>
+      <span class="btn-outline">12 Tools Ready Now</span>
+      <span class="btn-outline">$15K MSG Pilots</span>
+    </div>
+  </div>
+</section>
+
+</div><!-- /slides -->
+</div><!-- /reveal -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.6.1/reveal.min.js"></script>
+<script>
+Reveal.initialize({
+  hash: true, width: 1280, height: 720, margin: 0.04,
+  transition: 'fade', transitionSpeed: 'fast', backgroundTransition: 'fade',
+  center: false, controls: true, controlsTutorial: false, progress: true, slideNumber: 'c/t',
+});
+</script>
+</body>
+</html>

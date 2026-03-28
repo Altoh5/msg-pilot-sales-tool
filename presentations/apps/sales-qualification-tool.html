@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MSG Pilot Sales Qualification Tool — Straits Interactive</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        steel: { 50:'#f0f4f8', 100:'#d9e2ec', 200:'#bcccdc', 300:'#9fb3c8', 400:'#829ab1', 500:'#627d98', 600:'#486581', 700:'#334e68', 800:'#243b53', 900:'#102a43' },
+        accent: '#4a90d9',
+        success: '#27ae60',
+        warning: '#f39c12',
+        danger: '#e74c3c'
+      }
+    }
+  }
+}
+</script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@700&display=swap');
+body { font-family: 'Inter', sans-serif; background: #0f172a; color: #e2e8f0; }
+h1,h2,h3 { font-family: 'Playfair Display', serif; }
+.glass { background: rgba(30,41,59,0.7); backdrop-filter: blur(12px); border: 1px solid rgba(71,85,105,0.4); }
+.card { background: rgba(30,41,59,0.85); border: 1px solid rgba(71,85,105,0.3); border-radius: 12px; }
+.glow { box-shadow: 0 0 20px rgba(74,144,217,0.15); }
+.score-hot { background: linear-gradient(135deg, #27ae60, #2ecc71); }
+.score-warm { background: linear-gradient(135deg, #f39c12, #e67e22); }
+.score-cold { background: linear-gradient(135deg, #e74c3c, #c0392b); }
+.pulse { animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.7} }
+input[type=range] { -webkit-appearance:none; height:6px; border-radius:3px; background:#334e68; outline:none; }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:18px; height:18px; border-radius:50%; background:#4a90d9; cursor:pointer; }
+select { background:#1e293b; color:#e2e8f0; border:1px solid #475569; }
+.tab-active { border-bottom: 2px solid #4a90d9; color: #4a90d9; }
+.fade-in { animation: fadeIn 0.3s ease-in; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+.case-card:hover { border-color: #4a90d9; transform: translateY(-2px); transition: all 0.2s; }
+.progress-ring { transition: stroke-dashoffset 0.5s ease; }
+</style>
+</head>
+<body class="min-h-screen">
+
+<div id="app"></div>
+
+<script>
+// ==================== DATA ====================
+const INDUSTRIES = {
+  manufacturing: {
+    name: "Manufacturing / Trading",
+    icon: "🏭",
+    heroApp: "Invoice Analyzer + PO Matcher",
+    heroDesc: "4-tool chain: Upload Invoice → Extract Line Items → Match Against POs → Generate Discrepancy Report",
+    workflows: ["Invoice Data Extraction","Purchase Order Processor","Three-Way Invoice Matcher","BOM Version Reconciler","Supplier Certificate Monitor","Quote Comparison & Vendor Selection","Expense Report Processor","Warranty Document Tracker","Shipping Document Processor","Customs Documentation Validator"],
+    pilotBundle: [
+      { name: "Smart Invoice Processing", price: 15000, desc: "Auto-extract, validate, match invoices to POs. Handles 50-200 invoices/month." },
+      { name: "Vendor & Supply Chain Intelligence", price: 15000, desc: "Quote comparison, supplier cert monitoring, customs doc validation." },
+      { name: "Financial Operations Suite", price: 15000, desc: "Expense reports, bank statement analysis, tax document organization." }
+    ],
+    questions: [
+      { q: "How many invoices/POs do you process monthly?", target: "50+", weight: 3, field: "docs_per_month" },
+      { q: "How many different supplier formats do you receive?", target: "5+ formats", weight: 2, field: "formats" },
+      { q: "Who handles invoice entry and how many hours/week?", target: "Dedicated staff, 10+ hrs", weight: 3, field: "hours" },
+      { q: "What happens when an invoice doesn't match a PO?", target: "Manual chase, delays", weight: 2, field: "error_impact" },
+      { q: "What systems do you use? (QuickBooks, SAP, Xero...)", target: "Google/QB = easy", weight: 1, field: "systems" },
+      { q: "Show me your worst invoice — handwritten? Multi-page?", target: "Complex = high value", weight: 2, field: "worst_doc" }
+    ],
+    caseStudy: "construction_invoice"
+  },
+  professional_services: {
+    name: "Professional Services",
+    icon: "⚖️",
+    heroApp: "Contract Risk Analyzer",
+    heroDesc: "4-tool chain: Upload Contract → Extract Key Clauses → Flag Risk Areas → Generate Risk Summary Report",
+    workflows: ["Contract Review & Risk Analysis","NDA Compliance Checker","RFP/RFQ Proposal Generator","GDPR Compliance Scanner","Regulatory Compliance Checker","M&A Contract Review","Whitepaper/Report Summarizer","Competitor Analysis Extractor"],
+    pilotBundle: [
+      { name: "Smart Contract Review", price: 15000, desc: "Auto-extract clauses, flag risks, generate compliance reports for contracts & NDAs." },
+      { name: "Compliance Intelligence", price: 15000, desc: "GDPR/regulatory scanning, compliance monitoring across document sets." },
+      { name: "Business Development Suite", price: 15000, desc: "RFP response generation, competitor analysis, proposal automation." }
+    ],
+    questions: [
+      { q: "How many contracts/NDAs do you review monthly?", target: "20+", weight: 3, field: "docs_per_month" },
+      { q: "How many different contract templates or counterparty formats?", target: "Multiple = pain", weight: 2, field: "formats" },
+      { q: "Who reviews contracts and what's their hourly rate?", target: "Lawyer at $200+/hr", weight: 3, field: "hours" },
+      { q: "What's the cost when a risky clause gets missed?", target: "Lawsuits, penalties", weight: 3, field: "error_impact" },
+      { q: "What tools do you use for contract management?", target: "Manual/email = easy win", weight: 1, field: "systems" },
+      { q: "Show me your most complex contract — what makes it hard?", target: "Multi-party, cross-border", weight: 2, field: "worst_doc" }
+    ],
+    caseStudy: "contract_review"
+  },
+  healthcare: {
+    name: "Healthcare",
+    icon: "🏥",
+    heroApp: "Insurance Claim Processor",
+    heroDesc: "4-tool chain: Upload Claim → Extract Patient & Procedure Data → Validate Codes → Generate Submission Package",
+    workflows: ["Insurance Claim Processor","Insurance Pre-Authorization","Patient Intake Processor","Patient Referral Processor","Medical Records Intake","Medical Bill Analyzer","Lab Results Extractor","HIPAA Compliance Scanner","Extract Trial Data PDFs"],
+    pilotBundle: [
+      { name: "Claims & Billing Intelligence", price: 15000, desc: "Auto-process insurance claims, pre-auth requests, and medical bill analysis." },
+      { name: "Patient Flow Automation", price: 15000, desc: "Intake forms, referral processing, records management." },
+      { name: "Compliance & Clinical Support", price: 15000, desc: "HIPAA scanning, lab results routing, clinical trial data extraction." }
+    ],
+    questions: [
+      { q: "How many claims/patient documents do you process monthly?", target: "100+", weight: 3, field: "docs_per_month" },
+      { q: "How many different insurance companies/form types?", target: "Multiple payers", weight: 2, field: "formats" },
+      { q: "How many staff hours go into claims processing?", target: "20+ hrs/week", weight: 3, field: "hours" },
+      { q: "What happens with denied or delayed claims?", target: "Revenue loss, rework", weight: 3, field: "error_impact" },
+      { q: "What EMR/practice management software do you use?", target: "Common = easy", weight: 1, field: "systems" },
+      { q: "Show me the messiest claim or intake form you deal with.", target: "Handwritten, multi-page", weight: 2, field: "worst_doc" }
+    ],
+    caseStudy: "claims_processing"
+  },
+  hr_recruitment: {
+    name: "HR / Recruitment",
+    icon: "👥",
+    heroApp: "Smart Recruiter — Job → CV → Score",
+    heroDesc: "4-tool chain: Paste Job Description → Upload CVs → AI Scoring & Ranking → Generate Shortlist Report",
+    workflows: ["Resume Parser","Resume Job Match Scorer","Resume Optimizer & Job Match Scorer","Job Application Processor","Employee Onboarding Processor"],
+    pilotBundle: [
+      { name: "Smart Recruitment Suite", price: 15000, desc: "Resume parsing, AI-powered candidate scoring, job matching." },
+      { name: "Employee Lifecycle Automation", price: 15000, desc: "Onboarding document processing, policy compliance checking." },
+      { name: "HR Analytics & Compliance", price: 15000, desc: "Workforce analytics, training record management, compliance reporting." }
+    ],
+    questions: [
+      { q: "How many CVs/applications do you process monthly?", target: "100+", weight: 3, field: "docs_per_month" },
+      { q: "How many different job roles are you hiring for?", target: "5+ concurrent", weight: 2, field: "formats" },
+      { q: "How many hours does screening take per role?", target: "8+ hrs/role", weight: 3, field: "hours" },
+      { q: "What happens when a good candidate is missed?", target: "Lost talent, re-hiring cost", weight: 2, field: "error_impact" },
+      { q: "What ATS or HR tools do you currently use?", target: "Email/manual = easy", weight: 1, field: "systems" },
+      { q: "Show me the hardest role to screen for — what makes it tough?", target: "Technical/niche role", weight: 2, field: "worst_doc" }
+    ],
+    caseStudy: "recruitment"
+  },
+  real_estate: {
+    name: "Real Estate / Property",
+    icon: "🏠",
+    heroApp: "Lease Agreement Analyzer",
+    heroDesc: "4-tool chain: Upload Lease → Extract Key Terms → Flag Unusual Clauses → Generate Tenant Summary",
+    workflows: ["Lease Agreement Analyzer","Commercial Lease Abstraction","Property Listing Extractor","Title Deed Risk Scorer","Closing Document Validator","Mortgage Application Validator","FinCEN Real Estate Reporter"],
+    pilotBundle: [
+      { name: "Smart Lease Intelligence", price: 15000, desc: "Auto-analyze leases, extract key terms, flag risks for commercial & residential." },
+      { name: "Transaction Document Suite", price: 15000, desc: "Title deed analysis, closing doc validation, mortgage application processing." },
+      { name: "Property Operations & Compliance", price: 15000, desc: "Listing extraction, FinCEN reporting, property portfolio analytics." }
+    ],
+    questions: [
+      { q: "How many leases/property documents do you handle monthly?", target: "20+", weight: 3, field: "docs_per_month" },
+      { q: "How many different document types (leases, deeds, mortgages)?", target: "Multiple types", weight: 2, field: "formats" },
+      { q: "Who reviews these and what's the time per document?", target: "30+ min each", weight: 3, field: "hours" },
+      { q: "What happens when a lease clause is missed?", target: "Legal liability", weight: 3, field: "error_impact" },
+      { q: "What property management software do you use?", target: "Manual/Excel = easy", weight: 1, field: "systems" },
+      { q: "Show me your most complex lease — what's the worst case?", target: "Multi-tenant, commercial", weight: 2, field: "worst_doc" }
+    ],
+    caseStudy: "lease_analysis"
+  },
+  logistics: {
+    name: "Logistics / Trade",
+    icon: "🚢",
+    heroApp: "Shipping Document Processor",
+    heroDesc: "4-tool chain: Upload BOL/Customs Docs → Extract Shipment Data → Cross-Validate → Generate Compliance Report",
+    workflows: ["Shipping Document Processor","Bill of Lading Tracker","Customs Documentation Validator","Supplier Certificate Monitor","Warranty Document Tracker"],
+    pilotBundle: [
+      { name: "Smart Shipping Intelligence", price: 15000, desc: "BOL tracking, shipping doc processing, customs validation." },
+      { name: "Supply Chain Compliance", price: 15000, desc: "Supplier cert monitoring, warranty tracking, vendor compliance." },
+      { name: "Trade Document Automation", price: 15000, desc: "Cross-border documentation, regulatory compliance, trade analytics." }
+    ],
+    questions: [
+      { q: "How many shipping documents do you process monthly?", target: "50+", weight: 3, field: "docs_per_month" },
+      { q: "How many trade lanes or document types?", target: "Multiple countries", weight: 2, field: "formats" },
+      { q: "How many staff hours go into document processing?", target: "20+ hrs/week", weight: 3, field: "hours" },
+      { q: "What happens with documentation errors at customs?", target: "Delays, fines", weight: 3, field: "error_impact" },
+      { q: "What TMS or logistics software do you use?", target: "Manual/Excel = easy", weight: 1, field: "systems" },
+      { q: "Show me a complex shipment doc — what's the worst case?", target: "Multi-modal, hazmat", weight: 2, field: "worst_doc" }
+    ],
+    caseStudy: "logistics"
+  },
+  education: {
+    name: "Education / Training",
+    icon: "🎓",
+    heroApp: "Transcript Processor & Accreditation Assembler",
+    heroDesc: "4-tool chain: Upload Transcripts → Extract Grades & Credits → Validate Against Requirements → Generate Evaluation Report",
+    workflows: ["Education Transcript Processor","International Transcript Evaluator","Accreditation Document Assembler","Syllabus Processor","Academic Paper Finder","Research Paper Analyzer","Thesis/Dissertation Research Assistant"],
+    pilotBundle: [
+      { name: "Student Records Intelligence", price: 15000, desc: "Transcript processing, international credit evaluation, records automation." },
+      { name: "Accreditation & Curriculum Suite", price: 15000, desc: "Accreditation doc assembly, syllabus processing, compliance reporting." },
+      { name: "Research & Knowledge Management", price: 15000, desc: "Academic paper finding, research analysis, thesis support tools." }
+    ],
+    questions: [
+      { q: "How many transcripts/student documents do you process per term?", target: "200+", weight: 3, field: "docs_per_month" },
+      { q: "How many different institutions or formats?", target: "International = high", weight: 2, field: "formats" },
+      { q: "How many staff hours go into records processing?", target: "40+ hrs/term", weight: 3, field: "hours" },
+      { q: "What happens with evaluation errors?", target: "Accreditation risk", weight: 2, field: "error_impact" },
+      { q: "What SIS or records system do you use?", target: "Manual/legacy = easy", weight: 1, field: "systems" },
+      { q: "Show me the hardest transcript to evaluate.", target: "Foreign institution", weight: 2, field: "worst_doc" }
+    ],
+    caseStudy: "education"
+  },
+  general_sme: {
+    name: "General SME / Any Industry",
+    icon: "🏢",
+    heroApp: "Quote Comparison & Vendor Selection Engine",
+    heroDesc: "4-tool chain: Upload Vendor Quotes → Extract Pricing & Terms → Compare Side-by-Side → Generate Recommendation Report",
+    workflows: ["Quote Comparison & Vendor Selection","Expense Report Processor","Receipt Scanner & Tax Organizer","Bank Statement Analyzer","Financial Report Analyzer","SOP Document Processor","Product Manual QA Bot","Newsletter/PDF Extractor","Ebook Chapter Summarizer"],
+    pilotBundle: [
+      { name: "Smart Finance Operations", price: 15000, desc: "Invoice processing, expense reports, bank statement analysis, tax organization." },
+      { name: "Vendor & Procurement Intelligence", price: 15000, desc: "Quote comparison, vendor selection, purchase order automation." },
+      { name: "Knowledge & Document Management", price: 15000, desc: "SOP processing, product manual Q&A, document summarization." }
+    ],
+    questions: [
+      { q: "How many documents does your team process monthly (any type)?", target: "50+", weight: 3, field: "docs_per_month" },
+      { q: "How many different document types or sources?", target: "5+ types", weight: 2, field: "formats" },
+      { q: "Who handles document processing and how many hours?", target: "10+ hrs/week", weight: 3, field: "hours" },
+      { q: "What's the cost when documents are processed incorrectly?", target: "Rework, delays", weight: 2, field: "error_impact" },
+      { q: "What tools/software does your team use daily?", target: "Google/Office = easy", weight: 1, field: "systems" },
+      { q: "Show me your most painful document — the one everyone dreads.", target: "High pain = high value", weight: 2, field: "worst_doc" }
+    ],
+    caseStudy: "general_sme"
+  }
+};
+
+const CASE_STUDIES = [
+  {
+    id: "construction_invoice",
+    title: "Construction Invoice Automation",
+    industry: "Manufacturing / Construction",
+    source: "Duy Bui — Skool (Feb 2026)",
+    client: "Local construction company",
+    problem: "80+ invoices/month from 15+ suppliers. Mix of PDFs, faxes, handwritten. Bookkeeper spent 12 hrs/month at $35/hr = $420/month waste. High error rates causing vendor payment delays.",
+    solution: "n8n workflow: Google Drive folder monitor → OCR extraction (typed + handwritten) → Data validation → Database entry → QuickBooks prep",
+    result: "12 hrs → 2 hrs/month. Error rate to near zero. Generated referral for another contractor.",
+    pricing: "$2,200 setup + $180/month",
+    closeTime: "3 days",
+    buildTime: "90 minutes (20 min to clone for new clients)",
+    keyInsight: "\"Probably the easiest client conversation I've ever had\" — Clear pain, quantifiable ROI. They didn't negotiate.",
+    roiCalc: "10 hrs saved × $35/hr = $350/month value vs $180/month charge = instant ROI"
+  },
+  {
+    id: "budget_save",
+    title: "The 'Almost Said No' Budget Save",
+    industry: "General SME",
+    source: "Duy Bui — Skool",
+    client: "SME prospect who rejected initial quote",
+    problem: "Prospect said $1,600 setup + $140/month was over budget. About to walk away.",
+    solution: "Used 'What would need to be true?' technique. Prospect revealed they'd try a smaller scope first.",
+    result: "Restructured to $800 for invoice processing only. 60-day proof period, then expand.",
+    pricing: "$800 starter → full system later",
+    closeTime: "Same call (after pivot)",
+    buildTime: "N/A — reduced scope of existing build",
+    keyInsight: "52% of rejections convert when you ask 'What would need to be true for this to work?' instead of accepting no.",
+    roiCalc: "Recovered a dead deal → potential $1,600+ once expanded"
+  },
+  {
+    id: "mvp_build",
+    title: "$12K MVP Build with Long-Term Retainer",
+    industry: "General SME",
+    source: "AI Automation Society Weekly Wins (Mar 2026)",
+    client: "Enterprise client (via Dave-Amy Simpson)",
+    problem: "Client needed custom AI automation system. Started as exploratory conversation.",
+    solution: "Positioned as MVP build with expansion roadmap and ongoing retainer.",
+    result: "$12K initial project with plans for larger rollout and long-term retainer.",
+    pricing: "$12K MVP + ongoing retainer",
+    closeTime: "Multi-meeting process",
+    buildTime: "MVP sprint",
+    keyInsight: "Frame projects as 'MVP → prove value → expand' rather than one-time builds.",
+    roiCalc: "$12K first phase + recurring revenue from retainer"
+  },
+  {
+    id: "aviation_ceo",
+    title: "Strategy Call with $19M Aviation CEO",
+    industry: "Logistics / Aviation",
+    source: "AI Automation Society Weekly Wins (Mar 2026)",
+    client: "$19M aviation company (via Isabelle H)",
+    problem: "CEO of mid-size aviation company exploring AI automation for operations.",
+    solution: "Booked strategy call by targeting decision-maker directly, not gatekeepers.",
+    result: "Direct access to CEO with budget authority. Deal in progress.",
+    pricing: "TBD — enterprise-level",
+    closeTime: "In progress",
+    buildTime: "N/A",
+    keyInsight: "Always target the person with sign-off authority. Don't waste time with gatekeepers who 'need to check with their boss.'",
+    roiCalc: "Potential 5-6 figure engagement"
+  },
+  {
+    id: "whatsapp_assistant",
+    title: "WhatsApp Business Assistant",
+    industry: "General SME",
+    source: "AI Automation Society Weekly Wins (Mar 2026)",
+    client: "Small business (via Patrick Florencio)",
+    problem: "Business owner overwhelmed managing schedules, reminders, and tasks via WhatsApp.",
+    solution: "Built WhatsApp AI assistant handling schedules, reminders, and task management automatically.",
+    result: "First shipped automation — immediate client satisfaction.",
+    pricing: "Starter tier",
+    closeTime: "Quick close",
+    buildTime: "< 1 week",
+    keyInsight: "WhatsApp is the #1 business communication tool in ASEAN. Automating it is an easy first win.",
+    roiCalc: "Hours saved on manual scheduling + task tracking"
+  },
+  {
+    id: "veteran_housing_crm",
+    title: "Custom CRM for Veteran Housing Org",
+    industry: "Non-Profit / Real Estate",
+    source: "AI Automation Society Weekly Wins (Mar 2026)",
+    client: "Veteran housing organization (via Abu Sumayah)",
+    problem: "Non-profit managing veteran housing needed better client tracking and document management.",
+    solution: "Custom CRM with AI-powered document processing for housing applications.",
+    result: "First paying client. Organization significantly improved intake processing.",
+    pricing: "Custom build",
+    closeTime: "First client win",
+    buildTime: "Custom development",
+    keyInsight: "Non-profits have real budgets and real pain. Don't overlook them. Government and grant funding often covers tech purchases.",
+    roiCalc: "Reduced intake processing time + better outcomes tracking"
+  },
+  {
+    id: "arabic_translation",
+    title: "2,000+ Pages Ancient Arabic Translation",
+    industry: "Education / Research",
+    source: "AI Automation Society Weekly Wins (Mar 2026)",
+    client: "Academic/religious institution (via Usman Mohammed)",
+    problem: "Need to translate 2,000+ pages of ancient Arabic texts into bilingual PDFs.",
+    solution: "Used Claude Code to build automated translation pipeline processing pages at scale.",
+    result: "Successfully translated 2,000+ pages — would have taken months manually.",
+    pricing: "Custom project",
+    closeTime: "N/A",
+    buildTime: "Automated pipeline",
+    keyInsight: "Niche document processing at scale is a goldmine. Look for anyone processing large volumes of specialized documents.",
+    roiCalc: "Months of manual work → automated pipeline"
+  }
+];
+
+const SALES_TIPS = [
+  { title: "The Problem Calculator", tip: "Do this LIVE on the call: Hours/month × hourly cost = monthly waste. Then show: $15K pilot (90% funded = $1,500 out of pocket) vs annual savings. Make the math undeniable." },
+  { title: "Process Their Worst Doc", tip: "Always ask: 'What's the document your team dreads most?' Process it live in Capabara. Show the chain running. 'Your staff spends X hours on this. The AI did it in 30 seconds.'" },
+  { title: "The 52% Objection Converter", tip: "When they say no, ask: 'What would need to be true for this to work for you?' This converts 52% of rejections by uncovering the real constraint behind the surface objection." },
+  { title: "MVP → Expand Strategy", tip: "Never pitch the full $45K upfront. Start with one $15K pilot. Prove value in 30 days. Then: 'Based on what we've seen, here's where the next pilot could save you even more...'" },
+  { title: "Target Decision Makers", tip: "Always sell to the person with sign-off authority. If your contact says 'I need to check with my boss,' ask to join that conversation. Don't let your pitch get diluted through a middleman." },
+  { title: "The 3-Message Outreach", tip: "1) 'Noticed you mentioned struggling with [X]. Mind if I share something helpful?' 2) 'I built automation handling exactly this. Want a 10-min demo?' 3) 'Can jump on call Tuesday or Thursday?'" },
+  { title: "5-Day Delivery Framework", tip: "Day 1: Core automation running. Day 2: Test with client's real data. Day 3: Record Loom walkthrough. Day 4: Handoff & training. Day 5: Request testimonial." },
+  { title: "MSG Grant Pitch", tip: "Lead with: 'The government pays 90% of this. Your out-of-pocket is $1,500 for a $15,000 AI transformation. There are only X slots left this quarter.' Create urgency with grant limits." }
+];
+
+// ==================== APP ====================
+const { useState, useEffect, useRef } = React || { useState: null, useEffect: null, useRef: null };
+
+function render() {
+  const app = document.getElementById('app');
+
+  let state = {
+    currentTab: 'qualify',
+    selectedIndustry: '',
+    scores: {},
+    showResults: false,
+    hourlyRate: 35,
+    hoursPerMonth: 40,
+    expandedCase: null,
+    proposalIndustry: ''
+  };
+
+  function setState(updates) {
+    Object.assign(state, updates);
+    renderApp();
+  }
+
+  function renderApp() {
+    const industry = INDUSTRIES[state.selectedIndustry];
+
+    app.innerHTML = `
+    <!-- Header -->
+    <div class="glass sticky top-0 z-50 px-6 py-3">
+      <div class="max-w-7xl mx-auto flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-lg bg-accent flex items-center justify-center text-xl font-bold">S</div>
+          <div>
+            <div class="font-bold text-sm">MSG Pilot Sales Tool</div>
+            <div class="text-xs text-steel-400">Straits Interactive × Capabara</div>
+          </div>
+        </div>
+        <div class="flex gap-1">
+          ${['qualify','dashboard','proposals','casestudies','tips'].map(tab => `
+            <button onclick="switchTab('${tab}')" class="px-4 py-2 text-sm rounded-lg transition ${state.currentTab === tab ? 'bg-accent text-white' : 'text-steel-400 hover:text-white hover:bg-steel-800'}">
+              ${{qualify:'🎯 Qualify',dashboard:'📊 Dashboard',proposals:'📋 Proposals',casestudies:'📚 Case Studies',tips:'💡 Sales Tips'}[tab]}
+            </button>
+          `).join('')}
+        </div>
+      </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-6 py-6">
+      ${state.currentTab === 'qualify' ? renderQualify(industry) : ''}
+      ${state.currentTab === 'dashboard' ? renderDashboard(industry) : ''}
+      ${state.currentTab === 'proposals' ? renderProposals() : ''}
+      ${state.currentTab === 'casestudies' ? renderCaseStudies() : ''}
+      ${state.currentTab === 'tips' ? renderTips() : ''}
+    </div>
+    `;
+  }
+
+  function renderQualify(industry) {
+    return `
+    <div class="fade-in">
+      <div class="text-center mb-8">
+        <h1 class="text-3xl mb-2">Client Qualification</h1>
+        <p class="text-steel-400">Select industry → Answer questions → Get instant go/no-go recommendation</p>
+      </div>
+
+      <!-- Industry Selector -->
+      <div class="card p-6 mb-6 glow">
+        <label class="text-sm text-steel-400 mb-2 block">Select Client Industry</label>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+          ${Object.entries(INDUSTRIES).map(([key, ind]) => `
+            <button onclick="selectIndustry('${key}')" class="p-4 rounded-lg border-2 transition text-left ${state.selectedIndustry === key ? 'border-accent bg-accent/10' : 'border-steel-700 hover:border-steel-500'}">
+              <div class="text-2xl mb-1">${ind.icon}</div>
+              <div class="text-sm font-semibold">${ind.name}</div>
+              <div class="text-xs text-steel-500">${ind.workflows.length} workflows</div>
+            </button>
+          `).join('')}
+        </div>
+      </div>
+
+      ${industry ? renderQuestions(industry) : '<div class="text-center text-steel-500 py-12">👆 Select an industry to begin qualification</div>'}
+    </div>
+    `;
+  }
+
+  function renderQuestions(industry) {
+    const totalScore = Object.values(state.scores).reduce((a,b) => a+b, 0);
+    const maxScore = industry.questions.length * 3;
+    const pct = Math.round((totalScore / maxScore) * 100);
+
+    return `
+    <!-- Discovery Questions -->
+    <div class="card p-6 mb-6">
+      <div class="flex justify-between items-center mb-4">
+        <h2 class="text-xl">${industry.icon} Discovery Questions — ${industry.name}</h2>
+        <div class="text-sm text-steel-400">Score: <span class="text-white font-bold">${totalScore}</span> / ${maxScore}</div>
+      </div>
+
+      <div class="space-y-5">
+        ${industry.questions.map((q, i) => `
+          <div class="bg-steel-900/50 rounded-lg p-4">
+            <div class="flex justify-between items-start mb-2">
+              <div>
+                <div class="font-medium text-sm mb-1">${i+1}. "${q.q}"</div>
+                <div class="text-xs text-steel-500">🎯 Target answer: ${q.target} &nbsp;|&nbsp; Weight: ${'⭐'.repeat(q.weight)}</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-4 mt-3">
+              <span class="text-xs text-steel-500 w-12">Low</span>
+              <input type="range" min="0" max="3" value="${state.scores[i] || 0}"
+                oninput="updateScore(${i}, this.value)" class="flex-1">
+              <span class="text-xs text-steel-500 w-12 text-right">High</span>
+              <span class="text-sm font-bold w-8 text-center ${(state.scores[i]||0) >= 2 ? 'text-green-400' : (state.scores[i]||0) >= 1 ? 'text-yellow-400' : 'text-steel-500'}">${state.scores[i] || 0}</span>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+
+      <!-- ROI Calculator -->
+      <div class="mt-6 bg-accent/10 border border-accent/30 rounded-lg p-5">
+        <h3 class="text-lg mb-4 font-semibold" style="font-family:Inter">💰 Problem Calculator (Do This LIVE on Call)</h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div>
+            <label class="text-xs text-steel-400 block mb-1">Hours spent on this task/month</label>
+            <input type="number" value="${state.hoursPerMonth}" onchange="updateCalc('hoursPerMonth', this.value)"
+              class="w-full bg-steel-800 rounded px-3 py-2 text-white border border-steel-600">
+          </div>
+          <div>
+            <label class="text-xs text-steel-400 block mb-1">Average hourly cost (SGD)</label>
+            <input type="number" value="${state.hourlyRate}" onchange="updateCalc('hourlyRate', this.value)"
+              class="w-full bg-steel-800 rounded px-3 py-2 text-white border border-steel-600">
+          </div>
+          <div class="flex flex-col justify-end">
+            <div class="text-xs text-steel-400 mb-1">Monthly waste</div>
+            <div class="text-2xl font-bold text-warning">$${(state.hoursPerMonth * state.hourlyRate).toLocaleString()}/mo</div>
+          </div>
+        </div>
+        <div class="mt-4 grid grid-cols-3 gap-4 text-center">
+          <div class="bg-steel-800/50 rounded-lg p-3">
+            <div class="text-xs text-steel-400">Annual waste</div>
+            <div class="text-xl font-bold text-danger">$${(state.hoursPerMonth * state.hourlyRate * 12).toLocaleString()}</div>
+          </div>
+          <div class="bg-steel-800/50 rounded-lg p-3">
+            <div class="text-xs text-steel-400">Pilot investment (out of pocket)</div>
+            <div class="text-xl font-bold text-accent">$1,500</div>
+            <div class="text-xs text-steel-500">($15K pilot, 90% MSG funded)</div>
+          </div>
+          <div class="bg-steel-800/50 rounded-lg p-3">
+            <div class="text-xs text-steel-400">ROI (Year 1)</div>
+            <div class="text-xl font-bold text-success">${Math.round(((state.hoursPerMonth * state.hourlyRate * 12 * 0.7) - 1500) / 1500 * 100)}%</div>
+            <div class="text-xs text-steel-500">Assuming 70% time savings</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-4 text-center">
+        <button onclick="showResults()" class="px-8 py-3 bg-accent hover:bg-accent/80 rounded-lg font-semibold transition">
+          🎯 Generate Qualification Result
+        </button>
+      </div>
+    </div>
+
+    ${state.showResults ? renderResult(industry, totalScore, maxScore) : ''}
+    `;
+  }
+
+  function renderResult(industry, totalScore, maxScore) {
+    let tier, tierClass, recommendation, nextStep;
+    if (totalScore >= maxScore * 0.75) {
+      tier = '🔥 HOT'; tierClass = 'score-hot';
+      recommendation = 'Demo NOW. Close same meeting. This is a high-value prospect.';
+      nextStep = 'Run the hero app demo immediately. Show their worst document being processed live.';
+    } else if (totalScore >= maxScore * 0.5) {
+      tier = '🟡 WARM'; tierClass = 'score-warm';
+      recommendation = 'Strong potential. Book follow-up demo within 1 week.';
+      nextStep = 'Send a Loom video of the hero app processing a sample document. Book a live demo.';
+    } else {
+      tier = '❄️ COLD'; tierClass = 'score-cold';
+      recommendation = 'Low volume or low pain. Pass unless they show additional need.';
+      nextStep = 'Add to nurture list. Send quarterly case studies. Re-qualify in 3 months.';
+    }
+
+    const annualSavings = state.hoursPerMonth * state.hourlyRate * 12 * 0.7;
+
+    return `
+    <div class="card p-6 fade-in glow">
+      <div class="flex items-center gap-4 mb-6">
+        <div class="${tierClass} px-6 py-3 rounded-lg text-white font-bold text-xl">${tier}</div>
+        <div>
+          <div class="font-semibold text-lg">${recommendation}</div>
+          <div class="text-sm text-steel-400">${nextStep}</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+        <div class="bg-steel-800/50 rounded-lg p-4">
+          <div class="text-xs text-steel-400 mb-1">Recommended Demo</div>
+          <div class="text-accent font-bold">${industry.heroApp}</div>
+          <div class="text-xs text-steel-500 mt-1">${industry.heroDesc}</div>
+        </div>
+        <div class="bg-steel-800/50 rounded-lg p-4">
+          <div class="text-xs text-steel-400 mb-1">Recommended First Pilot</div>
+          <div class="text-white font-bold">${industry.pilotBundle[0].name}</div>
+          <div class="text-xs text-steel-500 mt-1">${industry.pilotBundle[0].desc}</div>
+        </div>
+        <div class="bg-steel-800/50 rounded-lg p-4">
+          <div class="text-xs text-steel-400 mb-1">Full Package (3 Pilots)</div>
+          <div class="text-success font-bold">$45,000</div>
+          <div class="text-xs text-steel-500 mt-1">Client pays ~$4,500 (90% MSG funded)</div>
+        </div>
+      </div>
+
+      <!-- Pilot Bundle -->
+      <h3 class="text-lg font-semibold mb-3" style="font-family:Inter">Recommended Pilot Bundle — ${industry.name}</h3>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+        ${industry.pilotBundle.map((pilot, i) => `
+          <div class="border border-steel-700 rounded-lg p-4 ${i === 0 ? 'border-accent' : ''}">
+            <div class="flex justify-between items-start mb-2">
+              <div class="text-sm font-bold">${pilot.name}</div>
+              <div class="text-xs bg-accent/20 text-accent px-2 py-1 rounded">Pilot ${i+1}</div>
+            </div>
+            <div class="text-xs text-steel-400 mb-3">${pilot.desc}</div>
+            <div class="flex justify-between text-xs">
+              <span class="text-steel-500">MSG Value:</span>
+              <span class="text-success font-semibold">$${pilot.price.toLocaleString()}</span>
+            </div>
+            <div class="flex justify-between text-xs mt-1">
+              <span class="text-steel-500">Client pays:</span>
+              <span class="text-white font-semibold">$${(pilot.price * 0.1).toLocaleString()}</span>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+
+      <div class="bg-green-900/20 border border-green-700/30 rounded-lg p-4">
+        <div class="text-sm font-semibold text-green-400 mb-2">💬 Closing Script</div>
+        <div class="text-sm text-steel-300 italic">
+          "Based on what you've told me, your team spends ${state.hoursPerMonth} hours/month on this — that's
+          <strong>$${(state.hoursPerMonth * state.hourlyRate).toLocaleString()}/month</strong> in labor costs alone.
+          Our AI processes these in seconds. The government covers 90% through the MSG grant, so your investment is just
+          <strong>$${(industry.pilotBundle[0].price * 0.1).toLocaleString()}</strong> for a $${industry.pilotBundle[0].price.toLocaleString()} transformation.
+          Can I show you how it works with YOUR actual documents?"
+        </div>
+      </div>
+    </div>
+    `;
+  }
+
+  function renderDashboard(industry) {
+    if (!industry) {
+      return `<div class="fade-in text-center py-20">
+        <div class="text-6xl mb-4">📊</div>
+        <h2 class="text-2xl mb-2">No Qualification Data Yet</h2>
+        <p class="text-steel-400">Go to the Qualify tab, select an industry, and score a prospect first.</p>
+      </div>`;
+    }
+
+    const totalScore = Object.values(state.scores).reduce((a,b) => a+b, 0);
+    const maxScore = industry.questions.length * 3;
+    const pct = Math.round((totalScore / maxScore) * 100);
+    const annualWaste = state.hoursPerMonth * state.hourlyRate * 12;
+    const annualSavings = annualWaste * 0.7;
+    const pilotCost = 15000;
+    const clientCost = 1500;
+
+    return `
+    <div class="fade-in">
+      <h1 class="text-3xl mb-6 text-center">Qualification Dashboard</h1>
+
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+        <div class="card p-4 text-center">
+          <div class="text-3xl font-bold ${pct >= 75 ? 'text-success' : pct >= 50 ? 'text-warning' : 'text-danger'}">${pct}%</div>
+          <div class="text-xs text-steel-400">Qualification Score</div>
+        </div>
+        <div class="card p-4 text-center">
+          <div class="text-3xl font-bold text-danger">$${annualWaste.toLocaleString()}</div>
+          <div class="text-xs text-steel-400">Annual Waste</div>
+        </div>
+        <div class="card p-4 text-center">
+          <div class="text-3xl font-bold text-success">$${annualSavings.toLocaleString()}</div>
+          <div class="text-xs text-steel-400">Projected Savings (70%)</div>
+        </div>
+        <div class="card p-4 text-center">
+          <div class="text-3xl font-bold text-accent">${Math.round((annualSavings - clientCost) / clientCost * 100)}%</div>
+          <div class="text-xs text-steel-400">First-Year ROI</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="card p-6">
+          <h3 class="text-lg font-semibold mb-4" style="font-family:Inter">Score Breakdown</h3>
+          ${industry.questions.map((q, i) => {
+            const score = state.scores[i] || 0;
+            const barWidth = (score / 3) * 100;
+            return `
+              <div class="mb-3">
+                <div class="flex justify-between text-xs mb-1">
+                  <span class="text-steel-400">Q${i+1}: ${q.field.replace(/_/g, ' ')}</span>
+                  <span class="${score >= 2 ? 'text-success' : score >= 1 ? 'text-warning' : 'text-steel-500'}">${score}/3</span>
+                </div>
+                <div class="w-full bg-steel-800 rounded-full h-2">
+                  <div class="h-2 rounded-full transition-all ${score >= 2 ? 'bg-green-500' : score >= 1 ? 'bg-yellow-500' : 'bg-steel-600'}" style="width:${barWidth}%"></div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+
+        <div class="card p-6">
+          <h3 class="text-lg font-semibold mb-4" style="font-family:Inter">Pilot Economics</h3>
+          <div class="space-y-3">
+            <div class="flex justify-between py-2 border-b border-steel-700">
+              <span class="text-steel-400">MSG Pilot Value (each)</span>
+              <span class="font-semibold">$15,000</span>
+            </div>
+            <div class="flex justify-between py-2 border-b border-steel-700">
+              <span class="text-steel-400">Government covers (90%)</span>
+              <span class="font-semibold text-success">$13,500</span>
+            </div>
+            <div class="flex justify-between py-2 border-b border-steel-700">
+              <span class="text-steel-400">Client pays (10%)</span>
+              <span class="font-semibold text-accent">$1,500</span>
+            </div>
+            <div class="flex justify-between py-2 border-b border-steel-700">
+              <span class="text-steel-400">Max pilots per company</span>
+              <span class="font-semibold">3</span>
+            </div>
+            <div class="flex justify-between py-2 border-b border-steel-700">
+              <span class="text-steel-400">Max value per company</span>
+              <span class="font-semibold text-success">$45,000</span>
+            </div>
+            <div class="flex justify-between py-2 border-b border-steel-700">
+              <span class="text-steel-400">Monthly recurring (post-pilot)</span>
+              <span class="font-semibold">$499 - $1,900/mo</span>
+            </div>
+            <div class="flex justify-between py-2 bg-accent/10 rounded px-2">
+              <span class="text-accent font-semibold">Available workflows for ${industry.name}</span>
+              <span class="font-bold text-accent">${industry.workflows.length}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Available Workflows -->
+      <div class="card p-6 mt-6">
+        <h3 class="text-lg font-semibold mb-4" style="font-family:Inter">Available Workflows — ${industry.name}</h3>
+        <div class="grid grid-cols-2 md:grid-cols-3 gap-2">
+          ${industry.workflows.map(w => `
+            <div class="bg-steel-800/50 rounded px-3 py-2 text-sm text-steel-300">📄 ${w}</div>
+          `).join('')}
+        </div>
+      </div>
+    </div>
+    `;
+  }
+
+  function renderProposals() {
+    const ind = state.proposalIndustry || state.selectedIndustry || 'manufacturing';
+    const industry = INDUSTRIES[ind];
+
+    return `
+    <div class="fade-in">
+      <h1 class="text-3xl mb-6 text-center">Sample Proposal & Pathway</h1>
+
+      <div class="mb-6">
+        <select onchange="setProposalIndustry(this.value)" class="rounded-lg px-4 py-2 text-sm">
+          ${Object.entries(INDUSTRIES).map(([key, i]) => `
+            <option value="${key}" ${ind === key ? 'selected' : ''}>${i.icon} ${i.name}</option>
+          `).join('')}
+        </select>
+      </div>
+
+      <div class="card p-8">
+        <!-- Proposal Header -->
+        <div class="border-b border-steel-700 pb-6 mb-6">
+          <div class="flex justify-between items-start">
+            <div>
+              <div class="text-accent text-sm font-semibold mb-1">PROPOSAL</div>
+              <h2 class="text-2xl font-bold" style="font-family:Inter">AI Document Automation Pilot</h2>
+              <h3 class="text-lg text-steel-400">${industry.name} — MSG Grant Program</h3>
+            </div>
+            <div class="text-right">
+              <div class="text-sm text-steel-400">Prepared by</div>
+              <div class="font-semibold">Straits Interactive</div>
+              <div class="text-xs text-steel-500">In partnership with Capabara.com</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Executive Summary -->
+        <div class="mb-8">
+          <h3 class="text-accent font-semibold mb-3" style="font-family:Inter">Executive Summary</h3>
+          <p class="text-sm text-steel-300 leading-relaxed">
+            We propose a 3-phase AI automation pilot leveraging Singapore's Mentorship Support Grant (MSG),
+            which covers 90% of project costs. Your organization will gain AI-powered document processing
+            capabilities tailored to the ${industry.name.toLowerCase()} sector, reducing manual processing time by
+            60-80% while improving accuracy to near-zero error rates. Total investment: <strong>$45,000</strong>
+            (your cost: <strong>$4,500</strong> after MSG funding).
+          </p>
+        </div>
+
+        <!-- 3 Pilots -->
+        <div class="mb-8">
+          <h3 class="text-accent font-semibold mb-3" style="font-family:Inter">Proposed Pilot Phases</h3>
+          <div class="space-y-4">
+            ${industry.pilotBundle.map((pilot, i) => `
+              <div class="bg-steel-800/30 rounded-lg p-5 border-l-4 ${i === 0 ? 'border-accent' : i === 1 ? 'border-warning' : 'border-success'}">
+                <div class="flex justify-between items-start">
+                  <div>
+                    <div class="text-xs text-steel-500 mb-1">PHASE ${i+1} — ${i === 0 ? 'Month 1-2' : i === 1 ? 'Month 3-4' : 'Month 5-6'}</div>
+                    <div class="font-bold text-lg">${pilot.name}</div>
+                    <div class="text-sm text-steel-400 mt-1">${pilot.desc}</div>
+                  </div>
+                  <div class="text-right">
+                    <div class="text-xl font-bold">$${pilot.price.toLocaleString()}</div>
+                    <div class="text-xs text-success">You pay: $${(pilot.price * 0.1).toLocaleString()}</div>
+                  </div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <!-- Investment Summary -->
+        <div class="mb-8">
+          <h3 class="text-accent font-semibold mb-3" style="font-family:Inter">Investment Summary</h3>
+          <div class="bg-steel-800/30 rounded-lg overflow-hidden">
+            <table class="w-full text-sm">
+              <tr class="border-b border-steel-700">
+                <td class="p-3 text-steel-400">Total pilot value</td>
+                <td class="p-3 text-right font-bold">$45,000</td>
+              </tr>
+              <tr class="border-b border-steel-700">
+                <td class="p-3 text-steel-400">MSG grant covers (90%)</td>
+                <td class="p-3 text-right font-bold text-success">-$40,500</td>
+              </tr>
+              <tr class="border-b border-steel-700">
+                <td class="p-3 text-steel-400">Your investment</td>
+                <td class="p-3 text-right font-bold text-accent">$4,500</td>
+              </tr>
+              <tr class="border-b border-steel-700">
+                <td class="p-3 text-steel-400">Post-pilot monthly subscription</td>
+                <td class="p-3 text-right">$499 - $1,900/mo</td>
+              </tr>
+              <tr>
+                <td class="p-3 text-steel-400">Estimated annual savings</td>
+                <td class="p-3 text-right font-bold text-success">$${(state.hoursPerMonth * state.hourlyRate * 12 * 0.7).toLocaleString()}</td>
+              </tr>
+            </table>
+          </div>
+        </div>
+
+        <!-- Pathway -->
+        <div class="mb-8">
+          <h3 class="text-accent font-semibold mb-3" style="font-family:Inter">Implementation Pathway</h3>
+          <div class="relative">
+            ${[
+              { week: "Week 1", title: "Discovery & Setup", desc: "Deep-dive into your processes. Configure Capabara workspace. Build initial tool chain." },
+              { week: "Week 2-3", title: "Pilot 1 Build & Test", desc: "Deploy first automation. Test with your real documents. Train your team." },
+              { week: "Week 4", title: "Pilot 1 Go-Live", desc: "Full deployment. Monitor performance. Collect ROI data." },
+              { week: "Month 2-3", title: "Pilot 2 Expansion", desc: "Deploy second automation based on learnings. Cross-train team." },
+              { week: "Month 4-6", title: "Pilot 3 & Scale", desc: "Final pilot deployment. Build internal champions. Plan post-pilot subscription." },
+              { week: "Month 7+", title: "Ongoing Operations", desc: "Monthly subscription. Continuous improvement. Add new workflows as needed." }
+            ].map((step, i) => `
+              <div class="flex gap-4 mb-4">
+                <div class="flex flex-col items-center">
+                  <div class="w-8 h-8 rounded-full ${i < 4 ? 'bg-accent' : 'bg-steel-600'} flex items-center justify-center text-xs font-bold">${i+1}</div>
+                  ${i < 5 ? '<div class="w-0.5 h-full bg-steel-700 mt-1"></div>' : ''}
+                </div>
+                <div class="pb-4">
+                  <div class="text-xs text-accent mb-1">${step.week}</div>
+                  <div class="font-semibold text-sm">${step.title}</div>
+                  <div class="text-xs text-steel-400">${step.desc}</div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <!-- Platform -->
+        <div class="mb-6">
+          <h3 class="text-accent font-semibold mb-3" style="font-family:Inter">Platform: Capabara 2.0</h3>
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+            ${[
+              { label: "ToolSense", desc: "AI routing — finds the right tool automatically" },
+              { label: "Tool Chain", desc: "Multi-step orchestration with context passing" },
+              { label: "AI Governance", desc: "ISO 5338/42001 compliance built in" },
+              { label: "Multi-LLM", desc: "GPT-4o, Claude, Gemini, Llama + more" },
+              { label: "Enterprise Security", desc: "Cloudflare WAF, AWS, ISO 27001, SOC 2" },
+              { label: "No-Code Builder", desc: "Your team can create new tools" },
+              { label: "Reasoning AI", desc: "+14% accuracy, patent-pending" },
+              { label: "Voice Interface", desc: "VAPI-powered voice interactions" }
+            ].map(f => `
+              <div class="bg-steel-800/30 rounded p-3">
+                <div class="text-xs font-bold text-accent">${f.label}</div>
+                <div class="text-xs text-steel-500">${f.desc}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="text-center text-xs text-steel-500 mt-8 pt-4 border-t border-steel-700">
+          Straits Interactive Pte Ltd | contact@straitsinteractive.com | capabara.com<br>
+          MSG Grant via ITE Mentorship Support Grant Program
+        </div>
+      </div>
+    </div>
+    `;
+  }
+
+  function renderCaseStudies() {
+    return `
+    <div class="fade-in">
+      <h1 class="text-3xl mb-2 text-center">Case Studies & Scenarios</h1>
+      <p class="text-center text-steel-400 mb-6">Real-world examples from Duy Bui's AI First Client Formula community</p>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        ${CASE_STUDIES.map((cs, i) => `
+          <div class="card case-card p-5 cursor-pointer border border-steel-700 transition" onclick="toggleCase(${i})">
+            <div class="flex justify-between items-start mb-2">
+              <div>
+                <div class="text-xs text-accent mb-1">${cs.industry}</div>
+                <div class="font-bold">${cs.title}</div>
+              </div>
+              <div class="text-xs text-steel-500">${cs.source}</div>
+            </div>
+
+            ${state.expandedCase === i ? `
+              <div class="mt-4 space-y-3 text-sm fade-in">
+                <div>
+                  <div class="text-xs text-steel-500 font-semibold mb-1">CLIENT</div>
+                  <div class="text-steel-300">${cs.client}</div>
+                </div>
+                <div>
+                  <div class="text-xs text-steel-500 font-semibold mb-1">PROBLEM</div>
+                  <div class="text-steel-300">${cs.problem}</div>
+                </div>
+                <div>
+                  <div class="text-xs text-steel-500 font-semibold mb-1">SOLUTION</div>
+                  <div class="text-steel-300">${cs.solution}</div>
+                </div>
+                <div>
+                  <div class="text-xs text-steel-500 font-semibold mb-1">RESULT</div>
+                  <div class="text-success">${cs.result}</div>
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                  <div class="bg-steel-800/50 rounded p-2">
+                    <div class="text-xs text-steel-500">Pricing</div>
+                    <div class="text-xs font-bold">${cs.pricing}</div>
+                  </div>
+                  <div class="bg-steel-800/50 rounded p-2">
+                    <div class="text-xs text-steel-500">Close Time</div>
+                    <div class="text-xs font-bold">${cs.closeTime}</div>
+                  </div>
+                  <div class="bg-steel-800/50 rounded p-2">
+                    <div class="text-xs text-steel-500">Build Time</div>
+                    <div class="text-xs font-bold">${cs.buildTime}</div>
+                  </div>
+                </div>
+                <div class="bg-accent/10 border border-accent/30 rounded p-3">
+                  <div class="text-xs text-accent font-semibold mb-1">💡 KEY INSIGHT</div>
+                  <div class="text-xs text-steel-300 italic">${cs.keyInsight}</div>
+                </div>
+                <div class="bg-green-900/20 border border-green-700/30 rounded p-3">
+                  <div class="text-xs text-green-400 font-semibold mb-1">📊 ROI</div>
+                  <div class="text-xs text-steel-300">${cs.roiCalc}</div>
+                </div>
+              </div>
+            ` : `
+              <div class="text-xs text-steel-400 mt-2">${cs.problem.substring(0, 100)}...</div>
+              <div class="text-xs text-accent mt-2">Click to expand →</div>
+            `}
+          </div>
+        `).join('')}
+      </div>
+
+      <!-- Pricing Reference -->
+      <div class="card p-6 mt-6">
+        <h3 class="text-lg font-semibold mb-4" style="font-family:Inter">📋 Duy Bui's Pricing Tiers (Reference)</h3>
+        <div class="grid grid-cols-3 gap-4">
+          <div class="bg-steel-800/50 rounded-lg p-4 text-center">
+            <div class="text-xs text-steel-400 mb-2">STARTER</div>
+            <div class="text-2xl font-bold">$500</div>
+            <div class="text-xs text-steel-500">setup</div>
+            <div class="text-sm font-semibold text-accent mt-2">$100/mo</div>
+            <div class="text-xs text-steel-500 mt-2">Simple automations<br>Single workflow</div>
+          </div>
+          <div class="bg-steel-800/50 rounded-lg p-4 text-center border border-accent/30">
+            <div class="text-xs text-accent mb-2">STANDARD ★</div>
+            <div class="text-2xl font-bold">$1,500</div>
+            <div class="text-xs text-steel-500">setup</div>
+            <div class="text-sm font-semibold text-accent mt-2">$250/mo</div>
+            <div class="text-xs text-steel-500 mt-2">Multi-step workflows<br>Most popular</div>
+          </div>
+          <div class="bg-steel-800/50 rounded-lg p-4 text-center">
+            <div class="text-xs text-steel-400 mb-2">PREMIUM</div>
+            <div class="text-2xl font-bold">$2,500</div>
+            <div class="text-xs text-steel-500">setup</div>
+            <div class="text-sm font-semibold text-accent mt-2">$500/mo</div>
+            <div class="text-xs text-steel-500 mt-2">Complex systems<br>Full automation</div>
+          </div>
+        </div>
+        <div class="text-xs text-steel-500 mt-4 text-center">
+          Note: Our MSG pilots are priced at $15K (govt covers $13.5K). Post-pilot recurring: $499-$1,900/mo via Capabara.
+        </div>
+      </div>
+    </div>
+    `;
+  }
+
+  function renderTips() {
+    return `
+    <div class="fade-in">
+      <h1 class="text-3xl mb-2 text-center">Sales Tips & Playbook</h1>
+      <p class="text-center text-steel-400 mb-6">Proven techniques from Duy Bui's AI First Client Formula</p>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+        ${SALES_TIPS.map(tip => `
+          <div class="card p-5">
+            <div class="font-bold text-accent mb-2" style="font-family:Inter">${tip.title}</div>
+            <div class="text-sm text-steel-300 leading-relaxed">${tip.tip}</div>
+          </div>
+        `).join('')}
+      </div>
+
+      <!-- Quick Reference: Objection Handling -->
+      <div class="card p-6 mb-6">
+        <h3 class="text-lg font-semibold mb-4" style="font-family:Inter">🛡️ Objection Response Matrix</h3>
+        <div class="space-y-3">
+          ${[
+            { obj: '"That\'s too expensive."', resp: '"What if we started with a smaller scope at $1,500 out-of-pocket? The government covers 90%."' },
+            { obj: '"We\'re not ready yet."', resp: '"What if we started in [future month] when timing improves? I can hold a pilot slot for you."' },
+            { obj: '"I need to prove it works first."', resp: '"Let me process your worst document right now — you\'ll see results in 30 seconds."' },
+            { obj: '"I need to check with my boss."', resp: '"Happy to join that conversation. What questions will they have? Let me prepare materials for them."' },
+            { obj: '"We already have a system."', resp: '"Great — does it handle [specific pain point they mentioned]? Let me show you how this complements what you have."' },
+            { obj: '"AI isn\'t accurate enough."', resp: '"Our platform has built-in governance checking (ISO 5338) and +14% accuracy improvement. Let me show you on your data."' }
+          ].map(o => `
+            <div class="bg-steel-800/30 rounded-lg p-4">
+              <div class="text-sm font-semibold text-danger mb-1">${o.obj}</div>
+              <div class="text-sm text-success italic">${o.resp}</div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+
+      <!-- Discovery Call Script -->
+      <div class="card p-6">
+        <h3 class="text-lg font-semibold mb-4" style="font-family:Inter">📞 Discovery Call Script (15 minutes)</h3>
+        <div class="space-y-4">
+          ${[
+            { time: "0-2 min", phase: "Rapport", script: "\"Thanks for taking the time. I help [industry] companies automate their document processing — typically saving 60-80% of manual effort. I'd love to understand your current process.\"" },
+            { time: "2-8 min", phase: "Discovery (6 Questions)", script: "Run through the 6 qualification questions. Score mentally as you go. Take notes on specific numbers." },
+            { time: "8-10 min", phase: "Problem Calculator", script: "\"So you're spending [X hours] at [$Y/hr] — that's $[Z]/month. Over a year that's $[Z×12]. Let me show you something...\"" },
+            { time: "10-13 min", phase: "Live Demo", script: "\"Can you send me your worst document right now? ... [Process live in Capabara] ... Your staff spends X hours on this. The AI did it in 30 seconds.\"" },
+            { time: "13-15 min", phase: "Close", script: "\"The government covers 90% through MSG. Your out-of-pocket is $1,500 for a $15,000 AI transformation. We have [X] pilot slots this quarter. Shall we start with [recommended pilot]?\"" }
+          ].map(step => `
+            <div class="flex gap-4">
+              <div class="w-20 flex-shrink-0">
+                <div class="text-xs text-accent font-bold">${step.time}</div>
+                <div class="text-xs text-steel-500">${step.phase}</div>
+              </div>
+              <div class="text-sm text-steel-300 italic">${step.script}</div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    </div>
+    `;
+  }
+
+  // Global functions
+  window.switchTab = (tab) => setState({ currentTab: tab });
+  window.selectIndustry = (key) => setState({ selectedIndustry: key, scores: {}, showResults: false });
+  window.updateScore = (i, val) => { state.scores[i] = parseInt(val); renderApp(); };
+  window.updateCalc = (field, val) => setState({ [field]: parseInt(val) || 0 });
+  window.showResults = () => setState({ showResults: true, currentTab: 'qualify' });
+  window.toggleCase = (i) => setState({ expandedCase: state.expandedCase === i ? null : i });
+  window.setProposalIndustry = (key) => setState({ proposalIndustry: key });
+
+  renderApp();
+}
+
+render();
+</script>
+</body>
+</html>
