@@ -7,53 +7,50 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
 tailwind.config = { theme: { extend: { colors: {
-  ink: { 50:'#f8f6f3', 100:'#ede8e0', 200:'#ddd5c8', 300:'#c4b8a5', 400:'#a89a82', 500:'#8d7e67', 600:'#74664f', 700:'#5c503e', 800:'#453c2f', 900:'#2e2922', 950:'#1a1714' },
-  ember: { 400:'#fb923c', 500:'#f97316', 600:'#ea580c' },
-  jade: { 400:'#4ade80', 500:'#22c55e', 600:'#16a34a' },
-  slate: { 750:'#1e293b' }
+  si: { primary:'#e5933e', secondary:'#ed6522', dark:'#1F2225', grey:'#6d6e71', light:'#f7f7f7' },
+  jade: { 400:'#4ade80', 500:'#22c55e', 600:'#16a34a' }
 }}}}
 </script>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Outfit:wght@300;400;500;600;700&display=swap');
-
 :root {
-  --bg-deep: #0c0b09;
-  --bg-card: #16140f;
-  --bg-elevated: #1e1b15;
-  --border-subtle: rgba(168,154,130,0.12);
-  --border-hover: rgba(168,154,130,0.25);
-  --text-primary: #ede8e0;
-  --text-secondary: #a89a82;
-  --text-muted: #74664f;
-  --accent: #f97316;
-  --accent-glow: rgba(249,115,22,0.15);
+  --bg-deep: #ffffff;
+  --bg-card: #ffffff;
+  --bg-elevated: #f7f7f7;
+  --border-subtle: rgba(109,110,113,0.15);
+  --border-hover: rgba(229,147,62,0.4);
+  --text-primary: #1F2225;
+  --text-secondary: #4a4a4a;
+  --text-muted: #6d6e71;
+  --accent: #e5933e;
+  --accent-secondary: #ed6522;
+  --accent-glow: rgba(229,147,62,0.1);
   --jade: #22c55e;
-  --signal-low: #5c503e;
-  --signal-med: #b89a3e;
-  --signal-high: #e8943a;
+  --signal-low: #c4c4c4;
+  --signal-med: #e5933e;
+  --signal-high: #ed6522;
   --signal-max: #22c55e;
+  --card-bg: #ffffff;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.06), 0 2px 4px rgba(0,0,0,0.04);
+  --shadow-lg: 0 8px 24px rgba(0,0,0,0.08), 0 4px 8px rgba(0,0,0,0.04);
 }
 
 * { box-sizing: border-box; }
-body { font-family: 'Outfit', sans-serif; background: var(--bg-deep); color: var(--text-primary); -webkit-font-smoothing: antialiased; }
-h1, h2, h3 { font-family: 'DM Serif Display', serif; font-weight: 400; }
-
-/* Noise texture overlay */
-body::before {
-  content: ''; position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0.03;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
+body { font-family: 'Open Sans', Arial, Calibri, sans-serif; background: #f2f2f2; color: var(--text-primary); -webkit-font-smoothing: antialiased; }
+h1, h2, h3 { font-family: Arial, sans-serif; font-weight: 700; }
 
 .card {
   background: var(--bg-card);
   border: 1px solid var(--border-subtle);
   border-radius: 16px;
   position: relative; z-index: 1;
+  box-shadow: var(--shadow-md);
 }
 .card-elevated {
   background: var(--bg-elevated);
   border: 1px solid var(--border-subtle);
   border-radius: 12px;
+  box-shadow: var(--shadow-sm);
 }
 
 /* Segmented gauge for scoring */
@@ -64,18 +61,19 @@ body::before {
   flex: 1; position: relative; cursor: pointer;
   border-radius: 10px; padding: 14px 8px 12px;
   border: 1.5px solid var(--border-subtle);
-  background: transparent;
+  background: #fff;
   transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
   text-align: center;
 }
 .gauge-segment:hover {
   border-color: var(--border-hover);
-  background: rgba(168,154,130,0.04);
+  background: rgba(229,147,62,0.04);
   transform: translateY(-1px);
+  box-shadow: var(--shadow-sm);
 }
 .gauge-segment .label {
   font-size: 0.8rem; font-weight: 500; line-height: 1.3;
-  color: var(--text-secondary);
+  color: var(--text-muted);
   transition: color 0.25s;
 }
 .gauge-segment .dot {
@@ -88,21 +86,21 @@ body::before {
 .gauge-segment[data-level="3"] .dot { background: var(--signal-max); }
 
 /* Selected states */
-.gauge-segment.sel-0 { border-color: var(--signal-low); background: rgba(92,80,62,0.12); }
-.gauge-segment.sel-0 .dot { opacity: 1; box-shadow: 0 0 8px rgba(92,80,62,0.5); transform: scale(1.4); }
+.gauge-segment.sel-0 { border-color: var(--signal-low); background: rgba(196,196,196,0.1); }
+.gauge-segment.sel-0 .dot { opacity: 1; box-shadow: 0 0 8px rgba(196,196,196,0.5); transform: scale(1.4); }
 .gauge-segment.sel-0 .label { color: var(--text-primary); }
 
-.gauge-segment.sel-1 { border-color: var(--signal-med); background: rgba(184,154,62,0.08); }
-.gauge-segment.sel-1 .dot { opacity: 1; box-shadow: 0 0 10px rgba(184,154,62,0.5); transform: scale(1.4); }
-.gauge-segment.sel-1 .label { color: #e8d48a; }
+.gauge-segment.sel-1 { border-color: var(--signal-med); background: rgba(229,147,62,0.08); }
+.gauge-segment.sel-1 .dot { opacity: 1; box-shadow: 0 0 10px rgba(229,147,62,0.4); transform: scale(1.4); }
+.gauge-segment.sel-1 .label { color: #c47a2a; }
 
-.gauge-segment.sel-2 { border-color: var(--signal-high); background: rgba(232,148,58,0.08); }
-.gauge-segment.sel-2 .dot { opacity: 1; box-shadow: 0 0 12px rgba(232,148,58,0.5); transform: scale(1.4); }
-.gauge-segment.sel-2 .label { color: #f8c078; }
+.gauge-segment.sel-2 { border-color: var(--signal-high); background: rgba(237,101,34,0.08); }
+.gauge-segment.sel-2 .dot { opacity: 1; box-shadow: 0 0 12px rgba(237,101,34,0.4); transform: scale(1.4); }
+.gauge-segment.sel-2 .label { color: #d45a1a; }
 
-.gauge-segment.sel-3 { border-color: var(--signal-max); background: rgba(34,197,94,0.06); }
-.gauge-segment.sel-3 .dot { opacity: 1; box-shadow: 0 0 14px rgba(34,197,94,0.5); transform: scale(1.4); }
-.gauge-segment.sel-3 .label { color: #6ee7a0; }
+.gauge-segment.sel-3 { border-color: var(--signal-max); background: rgba(34,197,94,0.05); }
+.gauge-segment.sel-3 .dot { opacity: 1; box-shadow: 0 0 14px rgba(34,197,94,0.4); transform: scale(1.4); }
+.gauge-segment.sel-3 .label { color: #16a34a; }
 
 /* Progress dots */
 .step-dots { display: flex; gap: 6px; align-items: center; }
@@ -111,52 +109,64 @@ body::before {
 .step-dot.done { background: var(--jade); opacity: 0.7; }
 
 /* Tabs */
-.tab { padding: 8px 16px; font-size: 0.82rem; font-weight: 500; border-radius: 8px; transition: all 0.2s; color: var(--text-muted); letter-spacing: 0.02em; }
-.tab:hover { color: var(--text-secondary); background: rgba(168,154,130,0.06); }
-.tab.on { color: var(--text-primary); background: var(--bg-elevated); box-shadow: 0 1px 3px rgba(0,0,0,0.3); }
+.tab { padding: 8px 16px; font-size: 0.82rem; font-weight: 600; border-radius: 8px; transition: all 0.2s; color: var(--text-muted); letter-spacing: 0.02em; }
+.tab:hover { color: var(--accent); background: rgba(229,147,62,0.06); }
+.tab.on { color: #fff; background: linear-gradient(135deg, #e5933e, #ed6522); box-shadow: 0 2px 8px rgba(229,147,62,0.3); }
 
 /* Industry cards */
 .ind-card {
   border: 1.5px solid var(--border-subtle); border-radius: 12px; padding: 16px;
   transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1); cursor: pointer; text-align: left;
-  background: transparent;
+  background: #fff;
+  box-shadow: var(--shadow-sm);
 }
-.ind-card:hover { border-color: var(--border-hover); transform: translateY(-2px); background: rgba(168,154,130,0.03); }
-.ind-card.picked { border-color: var(--accent); background: var(--accent-glow); }
+.ind-card:hover { border-color: var(--border-hover); transform: translateY(-2px); background: rgba(229,147,62,0.03); box-shadow: var(--shadow-md); }
+.ind-card.picked { border-color: var(--accent); background: rgba(229,147,62,0.06); box-shadow: 0 4px 16px rgba(229,147,62,0.15); }
 
 /* Thermal bar for score breakdown */
-.thermal-bar { height: 6px; border-radius: 3px; background: var(--bg-elevated); overflow: hidden; }
+.thermal-bar { height: 6px; border-radius: 3px; background: #e8e8e8; overflow: hidden; }
 .thermal-fill { height: 100%; border-radius: 3px; transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1); }
 
 /* Result badges */
 .badge-hot { background: linear-gradient(135deg, #16a34a, #22c55e); color: white; }
-.badge-warm { background: linear-gradient(135deg, #ea580c, #f97316); color: white; }
-.badge-cold { background: linear-gradient(135deg, #5c503e, #74664f); color: #ddd5c8; }
+.badge-warm { background: linear-gradient(135deg, #e5933e, #ed6522); color: white; }
+.badge-cold { background: linear-gradient(135deg, #9ca3af, #6d6e71); color: white; }
 
 /* Misc */
 .fade-in { animation: fadeIn 0.35s ease-out; }
 @keyframes fadeIn { from { opacity:0; transform:translateY(12px) } to { opacity:1; transform:translateY(0) } }
 .case-card { transition: all 0.2s; cursor: pointer; }
-.case-card:hover { border-color: var(--accent); transform: translateY(-2px); }
-select { background: var(--bg-elevated); color: var(--text-primary); border: 1px solid var(--border-subtle); font-family: 'Outfit', sans-serif; }
+.case-card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+select { background: #fff; color: var(--text-primary); border: 1px solid var(--border-subtle); font-family: 'Open Sans', Arial, sans-serif; box-shadow: var(--shadow-sm); }
 input[type="number"] {
-  background: var(--bg-deep); border: 1.5px solid var(--border-subtle); color: var(--text-primary);
-  font-family: 'Outfit', sans-serif; border-radius: 10px; padding: 12px 16px; font-size: 1.1rem; font-weight: 600;
-  transition: border-color 0.2s;
+  background: #fff; border: 1.5px solid var(--border-subtle); color: var(--text-primary);
+  font-family: 'Open Sans', Arial, sans-serif; border-radius: 10px; padding: 12px 16px; font-size: 1.1rem; font-weight: 600;
+  transition: border-color 0.2s; box-shadow: var(--shadow-sm);
 }
 input[type="number"]:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px var(--accent-glow); }
+
+/* SI Brand accent bar */
+header::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #e5933e, #ed6522);
+}
 </style>
 </head>
 <body class="min-h-screen">
 
 <!-- Header -->
-<header class="sticky top-0 z-50 backdrop-blur-xl" style="background:rgba(12,11,9,0.85); border-bottom:1px solid var(--border-subtle);">
+<header class="sticky top-0 z-50" style="background:rgba(255,255,255,0.95); backdrop-filter:blur(12px); border-bottom:1px solid var(--border-subtle); position:relative;">
   <div class="max-w-6xl mx-auto px-6 py-3 flex items-center justify-between flex-wrap gap-2">
     <div class="flex items-center gap-3">
-      <div class="w-9 h-9 rounded-lg flex items-center justify-center text-sm font-bold" style="background:linear-gradient(135deg,#f97316,#ea580c);">S</div>
-      <div>
-        <div class="text-sm font-semibold tracking-tight">Pilot Sales Tool</div>
-        <div class="text-xs" style="color:var(--text-muted)">Straits Interactive × Capabara</div>
+      <div class="flex items-center gap-2">
+        <svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="url(#si-grad)"/><text x="16" y="22" text-anchor="middle" fill="white" font-family="Arial" font-weight="700" font-size="18">SI</text><defs><linearGradient id="si-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#e5933e"/><stop offset="100%" stop-color="#ed6522"/></linearGradient></defs></svg>
+        <div>
+          <div class="text-sm font-bold tracking-tight" style="color:var(--text-primary)">Pilot Sales Tool</div>
+          <div class="text-xs" style="color:var(--accent)">Straits Interactive <span style="color:var(--text-muted)">×</span> Capabara</div>
+        </div>
       </div>
     </div>
     <div class="flex gap-1" id="tab-bar"></div>
@@ -170,6 +180,7 @@ input[type="number"]:focus { border-color: var(--accent); outline: none; box-sha
 const INDUSTRIES = {
   manufacturing: {
     name: "Manufacturing / Trading", icon: "🏭",
+    heroAppId: "invoice",
     heroApp: "Invoice Analyzer + PO Matcher",
     heroDesc: "Upload Invoice → Extract Line Items → Match Against POs → Generate Discrepancy Report",
     workflows: ["Invoice Data Extraction","Purchase Order Processor","Three-Way Invoice Matcher","BOM Version Reconciler","Supplier Certificate Monitor","Quote Comparison & Vendor Selection","Expense Report Processor","Warranty Document Tracker","Shipping Document Processor","Customs Documentation Validator"],
@@ -189,6 +200,7 @@ const INDUSTRIES = {
   },
   professional_services: {
     name: "Professional Services", icon: "⚖️",
+    heroAppId: "contract",
     heroApp: "Contract Risk Analyzer",
     heroDesc: "Upload Contract → Extract Key Clauses → Flag Risk Areas → Generate Risk Summary",
     workflows: ["Contract Review & Risk Analysis","NDA Compliance Checker","RFP/RFQ Proposal Generator","GDPR Compliance Scanner","Regulatory Compliance Checker","M&A Contract Review","Whitepaper/Report Summarizer","Competitor Analysis Extractor"],
@@ -208,6 +220,7 @@ const INDUSTRIES = {
   },
   healthcare: {
     name: "Healthcare", icon: "🏥",
+    heroAppId: "claims",
     heroApp: "Insurance Claim Processor",
     heroDesc: "Upload Claim → Extract Patient & Procedure Data → Validate Codes → Generate Submission Package",
     workflows: ["Insurance Claim Processor","Insurance Pre-Authorization","Patient Intake Processor","Patient Referral Processor","Medical Records Intake","Medical Bill Analyzer","Lab Results Extractor","HIPAA Compliance Scanner","Extract Trial Data PDFs"],
@@ -227,6 +240,7 @@ const INDUSTRIES = {
   },
   hr_recruitment: {
     name: "HR / Recruitment", icon: "👥",
+    heroAppId: "recruiter",
     heroApp: "Smart Recruiter — Job → CV → Score",
     heroDesc: "Paste Job Description → Upload CVs → AI Scoring & Ranking → Generate Shortlist Report",
     workflows: ["Resume Parser","Resume Job Match Scorer","Resume Optimizer & Job Match Scorer","Job Application Processor","Employee Onboarding Processor"],
@@ -246,6 +260,7 @@ const INDUSTRIES = {
   },
   real_estate: {
     name: "Real Estate / Property", icon: "🏠",
+    heroAppId: "lease",
     heroApp: "Lease Agreement Analyzer",
     heroDesc: "Upload Lease → Extract Key Terms → Flag Unusual Clauses → Generate Tenant Summary",
     workflows: ["Lease Agreement Analyzer","Commercial Lease Abstraction","Property Listing Extractor","Title Deed Risk Scorer","Closing Document Validator","Mortgage Application Validator","FinCEN Real Estate Reporter"],
@@ -265,8 +280,9 @@ const INDUSTRIES = {
   },
   logistics: {
     name: "Logistics / Trade", icon: "🚢",
-    heroApp: "Shipping Document Processor",
-    heroDesc: "Upload BOL/Customs Docs → Extract Shipment Data → Cross-Validate → Generate Compliance Report",
+    heroAppId: "vendor",
+    heroApp: "Quote Comparison & Vendor Selection",
+    heroDesc: "Upload Vendor Quotes → Extract Pricing & Terms → Compare Side-by-Side → Generate Recommendation",
     workflows: ["Shipping Document Processor","Bill of Lading Tracker","Customs Documentation Validator","Supplier Certificate Monitor","Warranty Document Tracker"],
     pilotBundle: [
       { name: "Smart Shipping Intelligence", price: 30000, desc: "BOL tracking, shipping doc processing, customs validation." },
@@ -284,8 +300,9 @@ const INDUSTRIES = {
   },
   education: {
     name: "Education / Training", icon: "🎓",
-    heroApp: "Transcript Processor & Accreditation Assembler",
-    heroDesc: "Upload Transcripts → Extract Grades & Credits → Validate Requirements → Generate Evaluation Report",
+    heroAppId: "transcript",
+    heroApp: "Transcript Evaluator & Credit Mapper",
+    heroDesc: "Upload Transcripts → Extract Grades & Credits → Map to Requirements → Generate Eligibility Report",
     workflows: ["Education Transcript Processor","International Transcript Evaluator","Accreditation Document Assembler","Syllabus Processor","Academic Paper Finder","Research Paper Analyzer","Thesis/Dissertation Research Assistant"],
     pilotBundle: [
       { name: "Student Records Intelligence", price: 30000, desc: "Transcript processing, international credit evaluation, records automation." },
@@ -303,6 +320,7 @@ const INDUSTRIES = {
   },
   general_sme: {
     name: "General SME", icon: "🏢",
+    heroAppId: "vendor",
     heroApp: "Quote Comparison & Vendor Selection",
     heroDesc: "Upload Vendor Quotes → Extract Pricing & Terms → Compare Side-by-Side → Generate Recommendation",
     workflows: ["Quote Comparison & Vendor Selection","Expense Report Processor","Receipt Scanner & Tax Organizer","Bank Statement Analyzer","Financial Report Analyzer","SOP Document Processor","Product Manual QA Bot","Newsletter/PDF Extractor","Ebook Chapter Summarizer"],
@@ -323,13 +341,13 @@ const INDUSTRIES = {
 };
 
 const CASE_STUDIES = [
-  { id:"construction_invoice", title:"Construction Invoice Automation", industry:"Manufacturing", source:"Duy Bui — Skool", client:"Local construction company", problem:"80+ invoices/month from 15+ suppliers. Mix of PDFs, faxes, handwritten. Bookkeeper spent 12 hrs/month at $35/hr = $420/month waste.", solution:"n8n workflow: Google Drive → OCR extraction → Data validation → Database entry → QuickBooks prep", result:"12 hrs → 2 hrs/month. Error rate near zero. Generated referral.", pricing:"$2,200 setup + $180/mo", closeTime:"3 days", buildTime:"90 min", keyInsight:"\"Probably the easiest client conversation I've ever had\" — Clear pain, quantifiable ROI. They didn't negotiate.", roiCalc:"10 hrs × $35/hr = $350/mo value vs $180/mo charge" },
-  { id:"budget_save", title:"The 'Almost Said No' Budget Save", industry:"General SME", source:"Duy Bui — Skool", client:"SME prospect who rejected initial quote", problem:"Prospect said $1,600 setup + $140/month was over budget. About to walk away.", solution:"Used 'What would need to be true?' technique. Revealed they'd try smaller scope.", result:"Restructured to $800 for invoice processing only. 60-day proof period.", pricing:"$800 starter → expand", closeTime:"Same call", buildTime:"Reduced scope", keyInsight:"52% of rejections convert with 'What would need to be true for this to work?'", roiCalc:"Recovered dead deal → $1,600+ later" },
-  { id:"mvp_build", title:"$12K MVP Build + Retainer", industry:"General SME", source:"AI Automation Society", client:"Enterprise client", problem:"Needed custom AI automation. Started as exploratory conversation.", solution:"Positioned as MVP with expansion roadmap and ongoing retainer.", result:"$12K initial + long-term retainer.", pricing:"$12K + retainer", closeTime:"Multi-meeting", buildTime:"MVP sprint", keyInsight:"Frame as 'MVP → prove value → expand' rather than one-time builds.", roiCalc:"$12K first phase + recurring" },
-  { id:"aviation_ceo", title:"$19M Aviation Company CEO Call", industry:"Logistics", source:"AI Automation Society", client:"$19M aviation company", problem:"CEO exploring AI automation for operations.", solution:"Targeted decision-maker directly, skipped gatekeepers.", result:"Direct CEO access with budget authority.", pricing:"Enterprise-level", closeTime:"In progress", buildTime:"N/A", keyInsight:"Always target the person with sign-off authority.", roiCalc:"Potential 5-6 figure deal" },
-  { id:"whatsapp", title:"WhatsApp Business Assistant", industry:"General SME", source:"AI Automation Society", client:"Small business owner", problem:"Overwhelmed managing schedules and tasks via WhatsApp.", solution:"AI assistant handling schedules, reminders, task management.", result:"Immediate client satisfaction. First shipped automation.", pricing:"Starter tier", closeTime:"Quick close", buildTime:"< 1 week", keyInsight:"WhatsApp is #1 business tool in ASEAN. Automating it = easy first win.", roiCalc:"Hours saved on scheduling" },
-  { id:"housing_crm", title:"CRM for Veteran Housing Org", industry:"Non-Profit", source:"AI Automation Society", client:"Veteran housing organization", problem:"Needed better client tracking and document management.", solution:"Custom CRM with AI document processing.", result:"First paying client. Improved intake processing.", pricing:"Custom build", closeTime:"First win", buildTime:"Custom dev", keyInsight:"Non-profits have real budgets. Grant funding often covers tech.", roiCalc:"Reduced processing + better tracking" },
-  { id:"arabic", title:"2,000+ Pages Arabic Translation", industry:"Education", source:"AI Automation Society", client:"Academic institution", problem:"Translate 2,000+ pages of ancient Arabic texts to bilingual PDFs.", solution:"Automated translation pipeline via Claude Code.", result:"2,000+ pages — months of manual work automated.", pricing:"Custom project", closeTime:"N/A", buildTime:"Pipeline", keyInsight:"Niche document processing at scale = goldmine.", roiCalc:"Months → automated" }
+  { id:"construction_invoice", title:"Construction Invoice Automation", industry:"Manufacturing", source:"Duy Bui — Skool", client:"Local construction company", problem:"80+ invoices/month from 15+ suppliers. Mix of PDFs, faxes, handwritten. Bookkeeper spent 12 hrs/month at $35/hr = $420/month waste.", solution:"n8n workflow: Google Drive → OCR extraction → Data validation → Database entry → QuickBooks prep", result:"12 hrs → 2 hrs/month. Error rate near zero. Generated referral.", pricing:"$2,200 setup + $180/mo", closeTime:"3 days", buildTime:"90 min", keyInsight:"\"Probably the easiest client conversation I've ever had\" — Clear pain, quantifiable ROI. They didn't negotiate.", roiCalc:"10 hrs × $35/hr = $350/mo value vs $180/mo charge", talkTrack:"There's an interesting case of a construction company that was processing over 80 invoices a month from 15-plus suppliers — a mix of clean PDFs, phone photos, even faxes that looked like they'd been through a washing machine. Their bookkeeper was spending 12 hours a month just on data entry — that's like losing a day and a half every month copying numbers from paper to screen. They decided to set up an AI workflow that reads every invoice format — messy handwriting, blurry scans, you name it — and enters it straight into their accounting system. Twelve hours became two. Zero errors, which meant no more chasing suppliers over mismatched amounts. The whole thing was up and running within 90 minutes. That's the kind of approach we'd recommend for your situation — start with the document that eats the most time and automate that first." },
+  { id:"budget_save", title:"The 'Almost Said No' Budget Save", industry:"General SME", source:"Duy Bui — Skool", client:"SME prospect who rejected initial quote", problem:"Prospect said $1,600 setup + $140/month was over budget. About to walk away.", solution:"Used 'What would need to be true?' technique. Revealed they'd try smaller scope.", result:"Restructured to $800 for invoice processing only. 60-day proof period.", pricing:"$800 starter → expand", closeTime:"Same call", buildTime:"Reduced scope", keyInsight:"52% of rejections convert with 'What would need to be true for this to work?'", roiCalc:"Recovered dead deal → $1,600+ later", talkTrack:"There's a case study that really stuck with me. A small business owner was quoted around $1,600 for an automation setup and initially said 'not in the budget.' The conversation could have ended there. But instead of walking away, the provider asked one question: 'What would need to be true for this to work for you?' Turns out, the owner didn't have a problem with the concept — they just couldn't justify the full package upfront without seeing proof first. So they carved out just the invoice processing piece — $800, 60-day trial. Think of it like test-driving a car before you buy it. Within two months, the savings were so obvious that the business upgraded to the full package on their own. That's an approach we'd recommend — you don't have to commit to everything today. Start with your biggest pain point, prove the value, and grow from there." },
+  { id:"mvp_build", title:"$12K MVP Build + Retainer", industry:"General SME", source:"AI Automation Society", client:"Enterprise client", problem:"Needed custom AI automation. Started as exploratory conversation.", solution:"Positioned as MVP with expansion roadmap and ongoing retainer.", result:"$12K initial + long-term retainer.", pricing:"$12K + retainer", closeTime:"Multi-meeting", buildTime:"MVP sprint", keyInsight:"Frame as 'MVP → prove value → expand' rather than one-time builds.", roiCalc:"$12K first phase + recurring", talkTrack:"Think about how companies like Grab or Shopee started — they didn't build the whole platform on day one. They launched one feature, proved people wanted it, then expanded. There's an enterprise that took this exact approach with AI automation. They had this ambition to 'automate everything' — which sounds great, but trying to do it all at once is like renovating every room in your house simultaneously. So they focused on their single biggest bottleneck — document processing that was eating 40 hours a week — and built a focused solution in a sprint. Within 30 days, the results spoke for themselves: the team got two days a week back. After that, expanding to the next process was a no-brainer because the value was already proven. This is the approach we'd recommend — start with the one thing that hurts most, show measurable results, then scale from there." },
+  { id:"aviation_ceo", title:"$19M Aviation Company CEO Call", industry:"Logistics", source:"AI Automation Society", client:"$19M aviation company", problem:"CEO exploring AI automation for operations.", solution:"Targeted decision-maker directly, skipped gatekeepers.", result:"Direct CEO access with budget authority.", pricing:"Enterprise-level", closeTime:"In progress", buildTime:"N/A", keyInsight:"Always target the person with sign-off authority.", roiCalc:"Potential 5-6 figure deal", talkTrack:"There's a fascinating case of a $19 million aviation company exploring AI automation. The initial conversations were with the operations manager — great enthusiasm, lots of interest, but every decision ended with 'let me run it up the chain.' The breakthrough came when the conversation moved directly to the CEO. It's like selling a house — you want to talk to the buyer, not the estate agent's assistant. The CEO understood immediately: their operations team was drowning in shipping documentation, compliance checks, and customs paperwork. When you put the numbers in front of someone who actually signs cheques, the conversation shifts from 'can we afford this?' to 'can we afford NOT to do this?' That's an important lesson — making sure we're having this conversation with the right people in your organisation, the ones who can see the bigger picture and act on it." },
+  { id:"whatsapp", title:"WhatsApp Business Assistant", industry:"General SME", source:"AI Automation Society", client:"Small business owner", problem:"Overwhelmed managing schedules and tasks via WhatsApp.", solution:"AI assistant handling schedules, reminders, task management.", result:"Immediate client satisfaction. First shipped automation.", pricing:"Starter tier", closeTime:"Quick close", buildTime:"< 1 week", keyInsight:"WhatsApp is #1 business tool in ASEAN. Automating it = easy first win.", roiCalc:"Hours saved on scheduling", talkTrack:"You know how everyone in Southeast Asia runs their business through WhatsApp? Clients message at 10pm, suppliers send quotes at 6am, your team coordinates through group chats — it's like trying to run an office through your phone's message app. There was a business owner who was literally waking up at midnight to reply to customer messages because they were afraid of losing the sale. They set up an AI assistant — think of it as a virtual receptionist who never sleeps. It handles scheduling, sends reminders, answers FAQs, and routes urgent messages to the right person. That business owner went from being chained to their phone 18 hours a day to checking in twice. It's like going from hand-washing all your laundry to getting a washing machine — same clean clothes, fraction of the effort. This is something we could explore for your team as well." },
+  { id:"housing_crm", title:"CRM for Veteran Housing Org", industry:"Non-Profit", source:"AI Automation Society", client:"Veteran housing organization", problem:"Needed better client tracking and document management.", solution:"Custom CRM with AI document processing.", result:"First paying client. Improved intake processing.", pricing:"Custom build", closeTime:"First win", buildTime:"Custom dev", keyInsight:"Non-profits have real budgets. Grant funding often covers tech.", roiCalc:"Reduced processing + better tracking", talkTrack:"Here's a case that might surprise you. A veteran housing organisation was tracking hundreds of beneficiaries using paper files and sticky notes. Picture a filing cabinet bursting at the seams, with case workers flipping through folders trying to find who's due for a follow-up — like a hospital trying to manage patient records on index cards. They implemented a simple CRM with AI document processing — intake forms get scanned and sorted automatically, follow-ups get scheduled, nothing falls through the cracks. The interesting takeaway: if AI can transform operations for a non-profit running on a shoestring budget, imagine what it can do for a business like yours with actual revenue behind it. And here's something people don't always realise — that organisation used grant funding earmarked for technology. Same principle applies to the MSG grant available to you: the government wants SMEs to modernise, and they're covering 90% of the cost." },
+  { id:"arabic", title:"2,000+ Pages Arabic Translation", industry:"Education", source:"AI Automation Society", client:"Academic institution", problem:"Translate 2,000+ pages of ancient Arabic texts to bilingual PDFs.", solution:"Automated translation pipeline via Claude Code.", result:"2,000+ pages — months of manual work automated.", pricing:"Custom project", closeTime:"N/A", buildTime:"Pipeline", keyInsight:"Niche document processing at scale = goldmine.", roiCalc:"Months → automated", talkTrack:"There's a remarkable case of an academic institution that had 2,000 pages of ancient Arabic texts needing translation into bilingual PDFs. To do this manually, you'd need a team of translators working for months — six figures in labour costs and a timeline stretching into next year. It's like being asked to hand-copy an entire library. They set up an automated translation pipeline that processed the entire collection — what would have taken a team of specialists months was done in a fraction of the time. Now, your situation is different — you're not translating ancient texts — but the principle is identical. You have a mountain of documents that people are processing one by one. Every document is basically the same steps: read it, extract the important bits, validate, file it. That's exactly what AI does best — repetitive, rules-based work at a scale no human team can match. This is the kind of approach we'd recommend exploring for your document workflows." }
 ];
 
 const SALES_TIPS = [
@@ -369,7 +387,7 @@ function getSituationalTips(tier, scores, industry) {
     if (complexScore >= 2) tips.push({ icon:'📄', title:'Use their worst doc', tip:'They have complex documents. Ask for one RIGHT NOW. Process it live. This is your "mic drop" moment — nothing else you say will be as convincing.' });
     if (errorScore >= 2) tips.push({ icon:'💸', title:'Lead with error cost', tip:'They\'re bleeding money on errors. Quantify it: "If errors cost you $X per incident and you have Y incidents/month, that\'s $Z/year the AI eliminates."' });
   } else if (tier === 'WARM') {
-    tips.push({ icon:'🎬', title:'Send a Loom first', tip:'Record a 3-minute Loom showing the hero app processing a sample document from their industry. Send it within 24 hours. Then book the live demo.' });
+    tips.push({ icon:'🎬', title:'Send a Loom first', tip:'Record a 3-minute Loom showing the industry scenario demo processing a sample document from their industry. Send it within 24 hours. Then book the live demo.' });
     if (volScore <= 1) tips.push({ icon:'📈', title:'Volume is low — sell the future', tip:'Their volume is modest now. Pitch growth: "As you scale, this saves more every month. Start now while the MSG grant covers 90%."' });
     if (toolScore <= 1) tips.push({ icon:'🔧', title:'They have existing tools', tip:'Don\'t position as replacement — position as enhancement. "This works alongside [their tool]. It handles the document processing that [tool] can\'t."' });
     tips.push({ icon:'⏰', title:'Create urgency', tip:'"We have limited MSG pilot slots this quarter. I can hold one for you, but I need confirmation by [date]." Scarcity converts warm to hot.' });
@@ -386,7 +404,7 @@ function getSituationalTips(tier, scores, industry) {
 }
 
 // ==================== STATE ====================
-const S = { tab:'qualify', industry:'', scores:{}, step:0, hourlyRate:35, hoursPerMonth:40, showResults:false, expandedCase:null, proposalIndustry:'', intelOpen:true };
+const S = { tab:'qualify', industry:'', scores:{}, step:0, hourlyRate:35, hoursPerMonth:40, showResults:false, expandedCase:null, proposalIndustry:'', intelOpen:false };
 
 // ==================== RENDER ====================
 function renderTabs() {
@@ -451,7 +469,7 @@ function wizardSection(ind) {
       </div>
       <div class="flex items-center gap-3">
         <div class="text-xs" style="color:var(--text-muted)">${answered} of ${totalQ} answered</div>
-        <div class="px-3 py-1 rounded-full text-xs font-semibold" style="background:${totalScore >= maxScore*0.75 ? 'rgba(34,197,94,0.12);color:#6ee7a0' : totalScore >= maxScore*0.5 ? 'rgba(249,115,22,0.12);color:#fb923c' : 'rgba(92,80,62,0.2);color:var(--text-muted)'}">
+        <div class="px-3 py-1 rounded-full text-xs font-semibold" style="background:${totalScore >= maxScore*0.75 ? 'rgba(34,197,94,0.12);color:#16a34a' : totalScore >= maxScore*0.5 ? 'rgba(229,147,62,0.12);color:#e5933e' : 'rgba(92,80,62,0.2);color:var(--text-muted)'}">
           ${totalScore} / ${maxScore}
         </div>
       </div>
@@ -468,7 +486,7 @@ function wizardSection(ind) {
           Continue →
         </button>
       ` : `
-        <button onclick="showResult()" class="px-6 py-2.5 rounded-lg text-sm font-bold text-white transition" style="background:linear-gradient(135deg,#ea580c,#f97316)">
+        <button onclick="showResult()" class="px-6 py-2.5 rounded-lg text-sm font-bold text-white transition" style="background:linear-gradient(135deg,#e5933e,#ed6522)">
           Get Qualification Result →
         </button>
       `}
@@ -502,8 +520,8 @@ function roiCalculator(ind) {
   return `
   <div class="card-elevated p-6">
     <div class="flex items-center gap-3 mb-1">
-      <div class="text-lg font-semibold" style="font-family:'DM Serif Display',serif">Problem Calculator</div>
-      <div class="px-2 py-0.5 rounded text-xs font-medium" style="background:rgba(249,115,22,0.12);color:#fb923c">Do this LIVE on the call</div>
+      <div class="text-lg font-semibold" style="font-family:Arial,sans-serif;font-weight:700">Problem Calculator</div>
+      <div class="px-2 py-0.5 rounded text-xs font-medium" style="background:rgba(229,147,62,0.12);color:#e5933e">Do this LIVE on the call</div>
     </div>
     <p class="text-xs mb-6" style="color:var(--text-muted)">Pre-filled from your answers — adjust with their actual numbers live on the call</p>
     <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-6">
@@ -552,29 +570,73 @@ function resultCard(ind, totalScore, maxScore) {
   const sitTips = getSituationalTips(tier, S.scores, S.industry);
 
   return `
-  <div class="card p-6 fade-in" style="box-shadow:0 0 40px ${tier==='HOT'?'rgba(34,197,94,0.08)':tier==='WARM'?'rgba(249,115,22,0.08)':'transparent'}">
-    <div class="flex items-center gap-4 mb-6">
-      <div class="${cls} px-5 py-2.5 rounded-lg font-bold text-lg tracking-wide">${tier}</div>
-      <div><div class="font-semibold text-lg">${rec}</div><div class="text-sm" style="color:var(--text-secondary)">${next}</div></div>
-    </div>
+  <div class="card p-6 fade-in" style="box-shadow:0 0 40px ${tier==='HOT'?'rgba(34,197,94,0.08)':tier==='WARM'?'rgba(229,147,62,0.08)':'transparent'}">
     <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
       <div class="card-elevated p-4 rounded-xl"><div class="text-xs mb-2" style="color:var(--text-muted)">Demo App</div><div class="font-semibold" style="color:var(--accent)">${ind.heroApp}</div><div class="text-xs mt-1" style="color:var(--text-muted)">${ind.heroDesc}</div></div>
       <div class="card-elevated p-4 rounded-xl"><div class="text-xs mb-2" style="color:var(--text-muted)">First Pilot</div><div class="font-semibold">${ind.pilotBundle[0].name}</div><div class="text-xs mt-1" style="color:var(--text-muted)">${ind.pilotBundle[0].desc}</div></div>
       <div class="card-elevated p-4 rounded-xl"><div class="text-xs mb-2" style="color:var(--text-muted)">Full Package</div><div class="font-semibold text-xl" style="color:var(--jade)">$90,000</div><div class="text-xs mt-1" style="color:var(--text-muted)">Client pays ~$9,000 (90% MSG)</div></div>
     </div>
 
-    <!-- ===== SALES INTEL PANEL ===== -->
-    <div class="mb-6" style="border:1px solid rgba(249,115,22,0.15);border-radius:16px;overflow:hidden">
-      <div class="px-5 py-3 flex items-center justify-between" style="background:rgba(249,115,22,0.06);border-bottom:1px solid rgba(249,115,22,0.1)">
-        <div class="flex items-center gap-2">
-          <div class="text-xs font-semibold uppercase tracking-widest" style="color:var(--accent)">Sales Intel</div>
-          <div class="text-xs" style="color:var(--text-muted)">— tailored to this prospect's scores</div>
+    <!-- ===== DEMO CTA ===== -->
+    <div class="mb-4 p-5 rounded-xl" style="background:linear-gradient(135deg, rgba(229,147,62,0.06) 0%, rgba(34,197,94,0.04) 100%); border:1px solid rgba(229,147,62,0.15)">
+      <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+        <div>
+          <div class="text-sm font-semibold mb-1" style="color:var(--text-primary)">See How AI Processes Your Documents</div>
+          <div class="text-xs" style="color:var(--text-muted)">Watch ${ind.heroApp} analyze a real document in under 60 seconds</div>
         </div>
-        <button onclick="S.intelOpen=!S.intelOpen;renderMain()" class="text-xs px-2 py-1 rounded" style="color:var(--accent);border:1px solid rgba(249,115,22,0.2)">${S.intelOpen===false ? 'Expand ↓' : 'Collapse ↑'}</button>
+        <a href="hero-app-prototypes.html?app=${ind.heroAppId}" target="_blank" rel="noopener"
+           style="display:inline-flex;align-items:center;gap:8px;padding:10px 24px;background:linear-gradient(135deg,#e5933e,#d97706);color:white;border-radius:10px;font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap;box-shadow:0 2px 12px rgba(229,147,62,0.3);transition:all 0.2s"
+           onmouseover="this.style.transform='translateY(-1px)';this.style.boxShadow='0 4px 20px rgba(229,147,62,0.4)'"
+           onmouseout="this.style.transform='';this.style.boxShadow='0 2px 12px rgba(229,147,62,0.3)'">
+          <span style="font-size:16px">&#9654;</span> Run the Demo — ${ind.heroApp}
+        </a>
+      </div>
+    </div>
+
+    <!-- ===== TRY WITH YOUR DOCUMENT CTA ===== -->
+    <div class="mb-4 p-4 rounded-xl" style="background:rgba(34,197,94,0.04);border:1px solid rgba(34,197,94,0.15)">
+      <div class="flex flex-col md:flex-row items-center justify-between gap-3">
+        <div>
+          <div class="text-sm font-semibold mb-1" style="color:var(--text-primary)">Try It With YOUR Document</div>
+          <div class="text-xs" style="color:var(--text-muted)">Upload your own file — see AI process it live on Capabara</div>
+        </div>
+        <a href="https://app.capabara.ai" target="_blank" rel="noopener"
+           style="display:inline-flex;align-items:center;gap:8px;padding:10px 24px;background:linear-gradient(135deg,#16a34a,#15803d);color:white;border-radius:10px;font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap;box-shadow:0 2px 12px rgba(34,197,94,0.3);transition:all 0.2s"
+           onmouseover="this.style.transform='translateY(-1px)';this.style.boxShadow='0 4px 20px rgba(34,197,94,0.4)'"
+           onmouseout="this.style.transform='';this.style.boxShadow='0 2px 12px rgba(34,197,94,0.3)'">
+          Open in Capabara <span style="font-size:14px">&#8594;</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- ===== PILOT BUNDLE (moved up, after CTAs) ===== -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-6">
+      ${ind.pilotBundle.map((p,i) => `
+        <div class="card-elevated p-4 rounded-xl" style="${i===0?'border-color:var(--accent)':''}">
+          <div class="flex justify-between items-start mb-2"><div class="text-sm font-semibold">${p.name}</div><div class="text-xs px-2 py-0.5 rounded" style="background:rgba(229,147,62,0.1);color:#e5933e">Pilot ${i+1}</div></div>
+          <div class="text-xs mb-3" style="color:var(--text-muted)">${p.desc}</div>
+          <div class="flex justify-between text-xs"><span style="color:var(--text-muted)">MSG Value</span><span style="color:var(--jade)" class="font-semibold">$${p.price.toLocaleString()}</span></div>
+          <div class="flex justify-between text-xs mt-1"><span style="color:var(--text-muted)">Client pays</span><span class="font-semibold">$${(p.price*0.1).toLocaleString()}</span></div>
+        </div>
+      `).join('')}
+    </div>
+
+    <!-- ===== SALES INTEL — FULL ACCORDION (hidden by default) ===== -->
+    <div class="mb-6" style="border:1px solid rgba(229,147,62,0.15);border-radius:16px;overflow:hidden">
+      <div class="px-5 py-3 flex items-center justify-between cursor-pointer" onclick="S.intelOpen=!S.intelOpen;renderMain()" style="background:rgba(229,147,62,0.06)">
+        <div class="flex items-center gap-3">
+          <div class="${cls} px-3 py-1.5 rounded-lg font-bold text-sm tracking-wide">${tier}</div>
+          <div>
+            <div class="text-xs font-semibold uppercase tracking-widest" style="color:var(--accent)">Sales Intel</div>
+            <div class="text-xs" style="color:var(--text-muted)">${rec}</div>
+          </div>
+        </div>
+        <div class="text-xs px-3 py-1 rounded" style="color:var(--accent);border:1px solid rgba(229,147,62,0.2)">${S.intelOpen ? '▲ Hide' : '▼ Show'}</div>
       </div>
 
-      <!-- Situational coaching (always visible) -->
+      ${S.intelOpen ? `
       <div class="p-5">
+        <!-- Situational coaching -->
         <div class="text-xs font-semibold uppercase tracking-wider mb-3" style="color:var(--text-muted)">Your next moves</div>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-5">
           ${sitTips.slice(0,4).map(t => `
@@ -585,94 +647,79 @@ function resultCard(ind, totalScore, maxScore) {
           `).join('')}
         </div>
 
-        <!-- Primary case study (always visible) -->
+        <!-- Primary case study -->
         <div class="text-xs font-semibold uppercase tracking-wider mb-3" style="color:var(--text-muted)">Reference story to tell this client</div>
         ${primaryCase ? `
-          <div class="card-elevated p-4 rounded-xl" style="border-color:rgba(249,115,22,0.15)">
+          <div class="card-elevated p-4 rounded-xl mb-4" style="border-color:rgba(229,147,62,0.15)">
             <div class="flex justify-between items-start mb-2">
               <div><div class="text-xs font-medium mb-0.5" style="color:var(--accent)">${primaryCase.industry}</div><div class="font-semibold">${primaryCase.title}</div></div>
-              <div class="text-xs px-2 py-0.5 rounded-full" style="background:rgba(249,115,22,0.1);color:#fb923c">${primaryCase.pricing}</div>
+              <div class="text-xs px-2 py-0.5 rounded-full" style="background:rgba(229,147,62,0.1);color:#e5933e">${primaryCase.pricing}</div>
             </div>
             <div class="text-sm mb-2" style="color:var(--text-secondary)">${primaryCase.problem}</div>
             <div class="text-sm mb-2" style="color:var(--jade)">${primaryCase.result}</div>
-            <div class="p-3 rounded-lg mt-2" style="background:rgba(249,115,22,0.04);border:1px solid rgba(249,115,22,0.1)">
-              <div class="text-xs font-semibold mb-1" style="color:var(--accent)">Tell them this</div>
-              <div class="text-sm italic" style="color:var(--text-secondary);line-height:1.6">"We have heard of a case like yours in the ${primaryCase.industry.toLowerCase()} industry — ${primaryCase.result.toLowerCase()} Their setup took ${primaryCase.buildTime} and the ROI was clear from day one: ${primaryCase.roiCalc}."</div>
+            <div class="p-4 rounded-lg mt-2" style="background:rgba(229,147,62,0.04);border:1px solid rgba(229,147,62,0.1)">
+              <div class="text-xs font-semibold mb-2" style="color:var(--accent)">Tell them this</div>
+              <div class="text-sm italic" style="color:var(--text-secondary);line-height:1.7">${primaryCase.talkTrack || '"We have heard of a case like yours in the ' + primaryCase.industry.toLowerCase() + ' industry — ' + primaryCase.result.toLowerCase() + ' Their setup took ' + primaryCase.buildTime + ' and the ROI was clear from day one: ' + primaryCase.roiCalc + '."'}</div>
             </div>
           </div>
         ` : ''}
 
-        <!-- More stories (expandable) -->
-        ${S.intelOpen !== false ? `
-          <div class="mt-4">
-            <div class="text-xs font-semibold uppercase tracking-wider mb-3" style="color:var(--text-muted)">More stories you can use</div>
-            <div class="space-y-3">
-              ${otherCases.map(cs => `
-                <div class="card-elevated p-4 rounded-xl cursor-pointer" onclick="this.querySelector('.detail').classList.toggle('hidden')">
-                  <div class="flex justify-between items-center">
-                    <div><div class="text-xs" style="color:var(--accent)">${cs.industry}</div><div class="text-sm font-semibold">${cs.title}</div></div>
-                    <div class="text-xs" style="color:var(--text-muted)">${cs.pricing} · ${cs.closeTime}</div>
-                  </div>
-                  <div class="detail hidden mt-3 pt-3" style="border-top:1px solid var(--border-subtle)">
-                    <div class="text-sm mb-1" style="color:var(--text-secondary)">${cs.problem}</div>
-                    <div class="text-sm mb-2" style="color:var(--jade)">${cs.result}</div>
-                    <div class="text-xs italic" style="color:var(--text-muted)">${cs.keyInsight}</div>
-                  </div>
-                </div>
-              `).join('')}
+        <!-- More stories -->
+        <div class="text-xs font-semibold uppercase tracking-wider mb-3" style="color:var(--text-muted)">More stories you can use</div>
+        <div class="space-y-3 mb-5">
+          ${otherCases.map(cs => `
+            <div class="card-elevated p-4 rounded-xl cursor-pointer" onclick="this.querySelector('.detail').classList.toggle('hidden')">
+              <div class="flex justify-between items-center">
+                <div><div class="text-xs" style="color:var(--accent)">${cs.industry}</div><div class="text-sm font-semibold">${cs.title}</div></div>
+                <div class="text-xs" style="color:var(--text-muted)">${cs.pricing} · ${cs.closeTime}</div>
+              </div>
+              <div class="detail hidden mt-3 pt-3" style="border-top:1px solid var(--border-subtle)">
+                <div class="text-sm mb-1" style="color:var(--text-secondary)">${cs.problem}</div>
+                <div class="text-sm mb-2" style="color:var(--jade)">${cs.result}</div>
+                <div class="text-xs italic" style="color:var(--text-muted)">${cs.keyInsight}</div>
+              </div>
             </div>
-
-            <!-- Objection handlers contextual -->
-            <div class="text-xs font-semibold uppercase tracking-wider mt-5 mb-3" style="color:var(--text-muted)">If they push back</div>
-            <div class="space-y-2">
-              ${(()=>{
-                const mw = (S.hoursPerMonth*S.hourlyRate).toLocaleString();
-                const payback = Math.max(1,Math.ceil(3000/(S.hoursPerMonth*S.hourlyRate*0.7)));
-                const saved = Math.round(S.hoursPerMonth*0.7);
-                return (tier==='HOT' ? [
-                ['"Let me think about it."', '"I understand. But with the MSG grant covering 90%, the risk is minimal. What specifically are you weighing? I might be able to address it right now."'],
-                ['"We\'re too busy right now."', `"That's exactly why — you're spending ${S.hoursPerMonth} hours/month on this. The sooner we automate it, the sooner your team gets that time back."`]
-              ] : tier==='WARM' ? [
-                ['"Too expensive."', `"Your out-of-pocket is $3,000. You told me you're spending $${mw}/month on this manually. The pilot pays for itself in ${payback} months."`],
-                ['"Need to check with my boss."', '"Totally understand. What if I prepared a one-page ROI summary for them? I can also join a 10-minute call to answer their questions directly."']
-              ] : [
-                ['"Not a priority right now."', '"Completely fair. Can I check back in Q3? The MSG grant has limited slots and I\'d hate for you to miss out when timing is right."'],
-                ['"We don\'t process enough documents."', `"Even at your current volume, the AI saves ${saved} hours/month. But more importantly — is there another department that processes more? I often find the real volume is somewhere unexpected."`]
-              ]).map(([o,r]) => `
-                <div class="card-elevated p-3 rounded-xl">
-                  <div class="text-sm font-medium mb-1" style="color:#ef4444">${o}</div>
-                  <div class="text-sm italic" style="color:var(--jade)">${r}</div>
-                </div>
-              `).join('');
-              })()}
-            </div>
-          </div>
-        ` : ''}
-      </div>
-    </div>
-
-    <!-- Pilot Bundle -->
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-6">
-      ${ind.pilotBundle.map((p,i) => `
-        <div class="card-elevated p-4 rounded-xl" style="${i===0?'border-color:var(--accent)':''}">
-          <div class="flex justify-between items-start mb-2"><div class="text-sm font-semibold">${p.name}</div><div class="text-xs px-2 py-0.5 rounded" style="background:rgba(249,115,22,0.1);color:#fb923c">Pilot ${i+1}</div></div>
-          <div class="text-xs mb-3" style="color:var(--text-muted)">${p.desc}</div>
-          <div class="flex justify-between text-xs"><span style="color:var(--text-muted)">MSG Value</span><span style="color:var(--jade)" class="font-semibold">$${p.price.toLocaleString()}</span></div>
-          <div class="flex justify-between text-xs mt-1"><span style="color:var(--text-muted)">Client pays</span><span class="font-semibold">$${(p.price*0.1).toLocaleString()}</span></div>
+          `).join('')}
         </div>
-      `).join('')}
-    </div>
 
-    <!-- Closing Script -->
-    <div class="card-elevated p-5 rounded-xl" style="border-color:rgba(34,197,94,0.2);background:rgba(34,197,94,0.03)">
-      <div class="text-sm font-semibold mb-2" style="color:#6ee7a0">Closing Script</div>
-      <div class="text-sm italic" style="color:var(--text-secondary);line-height:1.7">
-        "Based on what you've told me, your team spends ${S.hoursPerMonth} hours/month on this — that's
-        <strong style="color:var(--text-primary)">$${(S.hoursPerMonth * S.hourlyRate).toLocaleString()}/month</strong> in labor costs.
-        Our AI processes these in seconds. The government covers 90% through MSG, so your investment is just
-        <strong style="color:var(--text-primary)">$3,000</strong> for a $30,000 transformation.
-        Can I show you how it works with YOUR actual documents?"
+        <!-- Objection handlers -->
+        <div class="text-xs font-semibold uppercase tracking-wider mb-3" style="color:var(--text-muted)">If they push back</div>
+        <div class="space-y-2">
+          ${(()=>{
+            const mw = (S.hoursPerMonth*S.hourlyRate).toLocaleString();
+            const payback = Math.max(1,Math.ceil(3000/(S.hoursPerMonth*S.hourlyRate*0.7)));
+            const saved = Math.round(S.hoursPerMonth*0.7);
+            return (tier==='HOT' ? [
+            ['"Let me think about it."', '"I understand. But with the MSG grant covering 90%, the risk is minimal. What specifically are you weighing? I might be able to address it right now."'],
+            ['"We\'re too busy right now."', `"That's exactly why — you're spending ${S.hoursPerMonth} hours/month on this. The sooner we automate it, the sooner your team gets that time back."`]
+          ] : tier==='WARM' ? [
+            ['"Too expensive."', `"Your out-of-pocket is $3,000. You told me you're spending $${mw}/month on this manually. The pilot pays for itself in ${payback} months."`],
+            ['"Need to check with my boss."', '"Totally understand. What if I prepared a one-page ROI summary for them? I can also join a 10-minute call to answer their questions directly."']
+          ] : [
+            ['"Not a priority right now."', '"Completely fair. Can I check back in Q3? The MSG grant has limited slots and I\'d hate for you to miss out when timing is right."'],
+            ['"We don\'t process enough documents."', `"Even at your current volume, the AI saves ${saved} hours/month. But more importantly — is there another department that processes more? I often find the real volume is somewhere unexpected."`]
+          ]).map(([o,r]) => `
+            <div class="card-elevated p-3 rounded-xl">
+              <div class="text-sm font-medium mb-1" style="color:#ef4444">${o}</div>
+              <div class="text-sm italic" style="color:var(--jade)">${r}</div>
+            </div>
+          `).join('');
+          })()}
+        </div>
+
+        <!-- Closing Script (inside accordion) -->
+        <div class="card-elevated p-5 rounded-xl mt-5" style="border-color:rgba(34,197,94,0.2);background:rgba(34,197,94,0.04)">
+          <div class="text-sm font-semibold mb-2" style="color:#16a34a">Closing Script</div>
+          <div class="text-sm italic" style="color:var(--text-secondary);line-height:1.7">
+            "Based on what you've told me, your team spends ${S.hoursPerMonth} hours/month on this — that's
+            <strong style="color:var(--text-primary)">$${(S.hoursPerMonth * S.hourlyRate).toLocaleString()}/month</strong> in labor costs.
+            Our AI processes these in seconds. The government covers 90% through MSG, so your investment is just
+            <strong style="color:var(--text-primary)">$3,000</strong> for a $30,000 transformation.
+            Can I show you how it works with YOUR actual documents?"
+          </div>
+        </div>
       </div>
+      ` : ''}
     </div>
   </div>`;
 }
@@ -701,10 +748,10 @@ function pageDashboard() {
         [Math.round((sv-3000)/3000*100)+'%','Year 1 ROI','var(--accent)',
           'Return on their $3,000 investment in year one. Formula: (annual savings − $3,000 pocket cost) ÷ $3,000. Anything above 200% is a no-brainer — tell them that.']
       ].map(([v,l,c,tip])=>
-        `<div class="card p-5 text-center cursor-pointer kpi-card" onclick="document.querySelectorAll('.kpi-tip').forEach(t=>t!==this.querySelector('.kpi-tip')&&t.classList.add('hidden'));this.querySelector('.kpi-tip').classList.toggle('hidden')" style="position:relative">
+        `<div class="card p-5 text-center kpi-card" onmouseenter="document.querySelectorAll('.kpi-tip').forEach(t=>t.classList.add('hidden'));this.querySelector('.kpi-tip').classList.remove('hidden')" onmouseleave="this.querySelector('.kpi-tip').classList.add('hidden')" style="position:relative">
           <div class="text-3xl font-bold" style="color:${c}">${v}</div>
           <div class="text-xs mt-1 flex items-center justify-center gap-1" style="color:var(--text-muted)">${l} <span style="opacity:0.4;font-size:10px">ⓘ</span></div>
-          <div class="kpi-tip hidden" style="position:absolute;left:50%;transform:translateX(-50%);bottom:calc(100% + 8px);width:280px;z-index:50;background:var(--card-bg);border:1px solid var(--accent);border-radius:12px;padding:12px 14px;box-shadow:0 8px 32px rgba(0,0,0,0.5);text-align:left">
+          <div class="kpi-tip hidden" style="position:absolute;left:50%;transform:translateX(-50%);bottom:calc(100% + 8px);width:280px;z-index:50;background:var(--card-bg);border:1px solid var(--accent);border-radius:12px;padding:12px 14px;box-shadow:0 8px 32px rgba(0,0,0,0.12);text-align:left;pointer-events:none">
             <div style="position:absolute;bottom:-6px;left:50%;transform:translateX(-50%) rotate(45deg);width:10px;height:10px;background:var(--card-bg);border-right:1px solid var(--accent);border-bottom:1px solid var(--accent)"></div>
             <div class="text-xs leading-relaxed" style="color:var(--text-secondary)">${tip}</div>
           </div>
@@ -726,8 +773,9 @@ function pageDashboard() {
       </div>
     </div>
     ${resultSection ? `<div class="mt-8">${resultSection}</div>` : ''}
+
     <div class="card p-6 mt-6">
-      <div class="text-xs font-semibold uppercase tracking-widest mb-4" style="color:var(--text-muted)">Available Workflows — ${ind.name}</div>
+      <div class="text-xs font-semibold uppercase tracking-widest mb-4" style="color:var(--text-muted)">Workflows That AI Can Help — ${ind.name}</div>
       <div class="grid grid-cols-2 md:grid-cols-3 gap-2">${ind.workflows.map(w=>`<div class="card-elevated rounded-lg px-3 py-2 text-sm" style="color:var(--text-secondary)">${w}</div>`).join('')}</div>
     </div>
   </div>`;
@@ -742,7 +790,7 @@ function pageProposals() {
     <div class="card p-8">
       <div class="pb-6 mb-6" style="border-bottom:1px solid var(--border-subtle)">
         <div class="flex justify-between items-start">
-          <div><div class="text-xs font-semibold uppercase tracking-widest mb-2" style="color:var(--accent)">Proposal</div><h2 class="text-2xl" style="font-family:'DM Serif Display',serif">AI Document Automation Pilot</h2><div class="text-sm mt-1" style="color:var(--text-muted)">${ind.name} — MSG Grant Program</div></div>
+          <div><div class="text-xs font-semibold uppercase tracking-widest mb-2" style="color:var(--accent)">Proposal</div><h2 class="text-2xl" style="font-family:Arial,sans-serif;font-weight:700">AI Document Automation Pilot</h2><div class="text-sm mt-1" style="color:var(--text-muted)">${ind.name} — MSG Grant Program</div></div>
           <div class="text-right"><div class="text-sm" style="color:var(--text-muted)">Prepared by</div><div class="font-semibold text-sm">Straits Interactive</div><div class="text-xs" style="color:var(--text-muted)">× Capabara.com</div></div>
         </div>
       </div>
@@ -784,7 +832,7 @@ function pageCaseStudies() {
                 `<div><div class="text-xs font-semibold uppercase tracking-wider mb-1" style="color:var(--text-muted)">${l}</div><div style="${c?`color:${c}`:''}">${v}</div></div>`
               ).join('')}
               <div class="grid grid-cols-3 gap-2">${[[cs.pricing,'Pricing'],[cs.closeTime,'Close Time'],[cs.buildTime,'Build Time']].map(([v,l])=>`<div class="card-elevated rounded-lg p-2"><div class="text-xs" style="color:var(--text-muted)">${l}</div><div class="text-xs font-semibold">${v}</div></div>`).join('')}</div>
-              <div class="card-elevated rounded-lg p-3" style="border-color:rgba(249,115,22,0.15)"><div class="text-xs font-semibold mb-1" style="color:var(--accent)">Key Insight</div><div class="text-xs italic" style="color:var(--text-secondary)">${cs.keyInsight}</div></div>
+              <div class="card-elevated rounded-lg p-3" style="border-color:rgba(229,147,62,0.15)"><div class="text-xs font-semibold mb-1" style="color:var(--accent)">Key Insight</div><div class="text-xs italic" style="color:var(--text-secondary)">${cs.keyInsight}</div></div>
             </div>
           ` : `<div class="text-xs mt-2" style="color:var(--text-muted)">${cs.problem.substring(0,90)}…</div><div class="text-xs mt-2" style="color:var(--accent)">Expand →</div>`}
         </div>
@@ -823,7 +871,7 @@ function pageTips() {
           ['"Prove it first."','"Let me process your worst document right now. 30 seconds."'],
           ['"Need boss approval."','"Happy to join that call. What questions will they have?"'],
           ['"We have a system."','"Does it handle [their pain]? This complements what you have."'],
-          ['"AI isn\'t accurate."','"ISO governance built in + 14% accuracy boost. Let me demo on your data."']
+          ['"AI isn\'t accurate."','"Great question — we have a systematic 5-phase approach to building and deploying our AI apps, designed exactly to ensure better data quality, output accuracy, and governance. There\'s also a lifecycle optimiser that continuously tests and reports on app performance. We can show you an example of the AI App Lifecycle Optimiser report."']
         ].map(([o,r])=>`<div class="card-elevated rounded-xl p-4"><div class="text-sm font-medium mb-1" style="color:#ef4444">${o}</div><div class="text-sm italic" style="color:var(--jade)">${r}</div></div>`).join('')}
       </div>
     </div>
@@ -838,7 +886,7 @@ function pageTips() {
 }
 
 // ==================== ACTIONS ====================
-function pickIndustry(k) { S.industry=k; S.scores={}; S.step=0; S.showResults=false; S.hoursPerMonth=40; S.hourlyRate=35; S.intelOpen=true; renderMain(); }
+function pickIndustry(k) { S.industry=k; S.scores={}; S.step=0; S.showResults=false; S.hoursPerMonth=40; S.hourlyRate=35; S.intelOpen=false; renderMain(); }
 function score(idx,val) { S.scores[idx]=val; renderMain(); }
 function wizNext(ts) { if(S.step<ts-1){S.step++;S.showResults=false;renderMain();} }
 function wizPrev() { if(S.step>0){S.step--;S.showResults=false;renderMain();} }

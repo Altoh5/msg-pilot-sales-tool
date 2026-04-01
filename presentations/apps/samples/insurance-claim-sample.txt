@@ -1,0 +1,173 @@
+================================================================================
+                        INSURANCE CLAIM SUBMISSION FORM
+================================================================================
+                         Mount Wellness Medical Centre
+                    15 Novena Rise, #03-01, Singapore 307608
+                    Tel: +65 6255 8800 | Fax: +65 6255 8801
+                    License No: MC-2019-04821
+================================================================================
+
+CLAIM REFERENCE:        CLM-2026-5521
+DATE OF SUBMISSION:     18 March 2026
+ATTENDING PHYSICIAN:    Dr. Rachel Ng Mei Ling (MCR No. M28451K)
+DEPARTMENT:             General Medicine / Respiratory
+
+--------------------------------------------------------------------------------
+SECTION A: PATIENT INFORMATION
+--------------------------------------------------------------------------------
+
+Patient Name:           John Tan Wei Ming
+NRIC/FIN:               S8845123G
+Date of Birth:          15 June 1988
+Gender:                 Male
+Contact No:             +65 9123 4567
+Email:                  john.tan@email.com
+Address:                Blk 245 Toa Payoh Lorong 1, #08-312, Singapore 310245
+
+--------------------------------------------------------------------------------
+SECTION B: INSURANCE INFORMATION
+--------------------------------------------------------------------------------
+
+Insurance Provider:     AIA Singapore Pte Ltd
+Policy Number:          HL-2025-889412
+Plan Name:              HL-Premier Health Shield
+Policy Holder:          John Tan Wei Ming (Self)
+Group/Employer:         N/A (Individual Plan)
+Effective Date:         01 January 2025
+Annual Deductible:      $500.00
+Deductible Met YTD:     $450.00 (as of 15 March 2026)
+
+--------------------------------------------------------------------------------
+SECTION C: VISIT DETAILS
+--------------------------------------------------------------------------------
+
+Date of Service:        15 March 2026
+Place of Service:       Mount Wellness Medical Centre — Outpatient
+Admission Type:         N/A (Outpatient Visit)
+Referral:               N/A
+
+Chief Complaint:
+Patient presented with persistent cough for 8 days, mild fever (37.8°C),
+chest tightness, and shortness of breath on exertion. No improvement with
+over-the-counter cough medication.
+
+Clinical History:
+- Non-smoker
+- No known drug allergies (NKDA)
+- No prior respiratory conditions
+- Last visit: 22 October 2025 (annual health screening — no abnormalities)
+
+--------------------------------------------------------------------------------
+SECTION D: DIAGNOSIS
+--------------------------------------------------------------------------------
+
+Primary Diagnosis:
+    Code:       ICD-10 J18.9
+    Description: Pneumonia, unspecified organism
+
+Secondary Diagnosis:
+    Code:       ICD-10 R05.9
+    Description: Cough, unspecified
+
+Clinical Notes:
+Chest X-ray revealed bilateral lower lobe infiltrates consistent with
+community-acquired pneumonia. Patient is hemodynamically stable. Oxygen
+saturation 96% on room air. Started on oral antibiotics (Augmentin 625mg
+TDS x 7 days). Spirometry ordered to assess baseline lung function given
+persistent dyspnea.
+
+--------------------------------------------------------------------------------
+SECTION E: PROCEDURES & CHARGES
+--------------------------------------------------------------------------------
+
+No. | CPT Code  | Description                    | Qty | Unit ($) | Total ($)
+----|-----------|--------------------------------|-----|----------|----------
+ 1  | 99213     | Office visit, established      |  1  |  150.00  |   150.00
+    |           | patient — moderate complexity   |     |          |
+----|-----------|--------------------------------|-----|----------|----------
+ 2  | 71046     | Chest X-ray, 2 views           |  1  |  280.00  |   280.00
+    |           | (PA and lateral)               |     |          |
+----|-----------|--------------------------------|-----|----------|----------
+ 3  | 94010     | Spirometry, including graphic   |  1  |  120.00  |   120.00
+    |           | record, total and timed vital  |     |          |
+    |           | capacity                       |     |          |
+----|-----------|--------------------------------|-----|----------|----------
+
+                                          SUBTOTAL:        $550.00
+                                          GST (9%):         $49.50
+                                          ---------------------
+                                          TOTAL PAYABLE:   $599.50
+
+--------------------------------------------------------------------------------
+SECTION F: MEDICATIONS PRESCRIBED
+--------------------------------------------------------------------------------
+
+1. Augmentin 625mg — 1 tablet, 3 times daily x 7 days (21 tablets)
+2. Paracetamol 500mg — 1-2 tablets, every 6 hours as needed (20 tablets)
+3. Bromhexine 8mg — 1 tablet, 3 times daily x 5 days (15 tablets)
+
+(Medication charges billed separately under pharmacy claim — not included above)
+
+--------------------------------------------------------------------------------
+SECTION G: SUPPORTING DOCUMENTS ATTACHED
+--------------------------------------------------------------------------------
+
+[x] This completed claim form
+[x] Chest X-ray report (Radiology Ref: RAD-2026-15032601)
+[x] Spirometry test results (Pulmonary Lab Ref: PFT-2026-15032601)
+[x] Physician's clinical notes
+[x] Itemized bill / tax invoice
+[ ] Referral letter (N/A)
+[ ] Prior authorization (pending — see notes below)
+
+--------------------------------------------------------------------------------
+SECTION H: ADDITIONAL NOTES
+--------------------------------------------------------------------------------
+
+1. PRIOR AUTHORIZATION REQUEST: Spirometry (CPT 94010) may require
+   pre-authorization under the HL-Premier plan for outpatient diagnostic
+   procedures exceeding $100. Authorization request submitted to AIA
+   on 15 March 2026, pending approval. Ref: PA-2026-03-00847.
+
+2. FOLLOW-UP: Patient scheduled for follow-up visit on 25 March 2026
+   to review antibiotic response and spirometry results.
+
+3. DEDUCTIBLE NOTE: Patient has met $450 of $500 annual deductible.
+   Remaining $50 will apply to this claim. Amounts above deductible
+   subject to plan co-insurance rates.
+
+--------------------------------------------------------------------------------
+SECTION I: PROVIDER CERTIFICATION
+--------------------------------------------------------------------------------
+
+I certify that the information provided is true and accurate. The services
+listed were medically necessary for the diagnosis and treatment of the
+patient's condition.
+
+Physician Signature:    [Dr. Rachel Ng Mei Ling]
+Date:                   18 March 2026
+MCR No:                 M28451K
+Clinic Stamp:           [Mount Wellness Medical Centre]
+
+--------------------------------------------------------------------------------
+SECTION J: PATIENT AUTHORIZATION
+--------------------------------------------------------------------------------
+
+I authorize the release of medical information necessary to process this
+claim. I understand that I am responsible for any charges not covered
+by my insurance plan.
+
+Patient Signature:      [John Tan Wei Ming]
+Date:                   18 March 2026
+NRIC (last 4):          123G
+
+================================================================================
+                    FOR INSURER USE ONLY — DO NOT WRITE BELOW
+================================================================================
+
+Received by:        _______________     Date: _______________
+Claim Status:       [ ] Approved  [ ] Pending  [ ] Denied
+Adjuster:           _______________     Auth Code: _______________
+Notes:              ________________________________________________
+
+================================================================================
