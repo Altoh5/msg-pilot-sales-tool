@@ -404,7 +404,7 @@ function getSituationalTips(tier, scores, industry) {
 }
 
 // ==================== STATE ====================
-const S = { tab:'qualify', industry:'', scores:{}, step:0, hourlyRate:35, hoursPerMonth:40, showResults:false, expandedCase:null, proposalIndustry:'', intelOpen:false };
+const S = { tab:'qualify', industry:'', scores:{}, step:0, hourlyRate:35, hoursPerMonth:40, showResults:false, expandedCase:null, proposalIndustry:'', intelOpen:false, grantName:'MSG', grantTotal:30000, grantPct:90 };
 
 // ==================== RENDER ====================
 function renderTabs() {
@@ -516,7 +516,10 @@ function questionCard(q, idx) {
 function roiCalculator(ind) {
   const m = S.hoursPerMonth * S.hourlyRate;
   const a = m * 12;
-  const roi = Math.round(((a * 0.7) - 3000) / 3000 * 100);
+  const annualSavings = a * 0.7;
+  const grantUpfront = Math.round((1 - S.grantPct/100) * S.grantTotal);
+  const initUpfront = S.grantName === 'None' ? Math.round(annualSavings * 0.3) : grantUpfront;
+  const roi = initUpfront > 0 ? Math.round((annualSavings - initUpfront) / initUpfront * 100) : 0;
   return `
   <div class="card-elevated p-6">
     <div class="flex items-center gap-3 mb-1">
@@ -524,6 +527,25 @@ function roiCalculator(ind) {
       <div class="px-2 py-0.5 rounded text-xs font-medium" style="background:rgba(229,147,62,0.12);color:#e5933e">Do this LIVE on the call</div>
     </div>
     <p class="text-xs mb-6" style="color:var(--text-muted)">Pre-filled from your answers — adjust with their actual numbers live on the call</p>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-4">
+      <div>
+        <label class="text-xs block mb-2" style="color:var(--text-muted)">Grant</label>
+        <select id="inp-grant" onchange="grantUpdate()" style="width:100%;padding:8px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.08);background:var(--surface);color:var(--text-primary);font-size:14px;cursor:pointer">
+          <option value="MSG" ${S.grantName==='MSG'?'selected':''}>MSG (Mentorship Support Grant)</option>
+          <option value="IMDA" ${S.grantName==='IMDA'?'selected':''}>IMDA</option>
+          <option value="Others" ${S.grantName==='Others'?'selected':''}>Others</option>
+          <option value="None" ${S.grantName==='None'?'selected':''}>None</option>
+        </select>
+      </div>
+      <div>
+        <label class="text-xs block mb-2" style="color:var(--text-muted)">Grant Total (SGD)</label>
+        <input type="number" id="inp-grant-total" value="${S.grantTotal}" ${S.grantName!=='Others'?'readonly':''} style="opacity:${S.grantName!=='Others'?'0.6':'1'}" oninput="calcUpdate()" onchange="calcUpdate()">
+      </div>
+      <div>
+        <label class="text-xs block mb-2" style="color:var(--text-muted)">Grant %</label>
+        <input type="number" id="inp-grant-pct" value="${S.grantPct}" min="0" max="100" ${S.grantName!=='Others'?'readonly':''} style="opacity:${S.grantName!=='Others'?'0.6':'1'}" oninput="calcUpdate()" onchange="calcUpdate()">
+      </div>
+    </div>
     <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-6">
       <div>
         <label class="text-xs block mb-2" style="color:var(--text-muted)">Hours on this task / month</label>
@@ -544,9 +566,9 @@ function roiCalculator(ind) {
         <div class="text-xl font-bold" id="calc-annual" style="color:#ef4444">$${a.toLocaleString()}</div>
       </div>
       <div class="card-elevated p-4 rounded-xl">
-        <div class="text-xs mb-1" style="color:var(--text-muted)">Pilot cost (pocket)</div>
-        <div class="text-xl font-bold" style="color:var(--accent)">$3,000</div>
-        <div class="text-xs" style="color:var(--text-muted)">90% MSG funded</div>
+        <div class="text-xs mb-1" style="color:var(--text-muted)">Upfront (out of pocket)</div>
+        <div class="text-xl font-bold" id="calc-upfront" style="color:var(--accent)">$${initUpfront.toLocaleString()}</div>
+        <div class="text-xs" id="calc-grant-note" style="color:var(--text-muted)">MSG: 90% funded</div>
       </div>
       <div class="card-elevated p-4 rounded-xl">
         <div class="text-xs mb-1" style="color:var(--text-muted)">Year 1 ROI</div>
@@ -911,14 +933,47 @@ function inferFromScores() {
   if (hoursScore !== undefined) S.hourlyRate = rMap[hoursScore];
 }
 function toggleCase(i) { S.expandedCase=S.expandedCase===i?null:i; renderMain(); }
+function grantUpdate() {
+  const grant = document.getElementById('inp-grant')?.value || 'MSG';
+  const presets = { MSG:[30000,90], IMDA:[20000,50], None:[0,0] };
+  S.grantName = grant;
+  if (grant === 'Others') {
+    S.grantTotal = parseInt(document.getElementById('inp-grant-total')?.value)||0;
+    S.grantPct   = parseInt(document.getElementById('inp-grant-pct')?.value)||0;
+    const totalEl=document.getElementById('inp-grant-total');
+    const pctEl=document.getElementById('inp-grant-pct');
+    if(totalEl){totalEl.readOnly=false;totalEl.style.opacity='1';}
+    if(pctEl){pctEl.readOnly=false;pctEl.style.opacity='1';}
+  } else {
+    const [total,pct] = presets[grant]||[0,0];
+    S.grantTotal=total; S.grantPct=pct;
+    const totalEl=document.getElementById('inp-grant-total');
+    const pctEl=document.getElementById('inp-grant-pct');
+    if(totalEl){totalEl.value=total;totalEl.readOnly=true;totalEl.style.opacity='0.6';}
+    if(pctEl){pctEl.value=pct;pctEl.readOnly=true;pctEl.style.opacity='0.6';}
+  }
+  calcUpdate();
+}
 function calcUpdate() {
   S.hoursPerMonth=parseInt(document.getElementById('inp-hours')?.value)||0;
   S.hourlyRate=parseInt(document.getElementById('inp-rate')?.value)||0;
+  if(S.grantName==='Others'){
+    S.grantTotal=parseInt(document.getElementById('inp-grant-total')?.value)||0;
+    S.grantPct=parseInt(document.getElementById('inp-grant-pct')?.value)||0;
+  }
   const m=S.hoursPerMonth*S.hourlyRate;
+  const annualSavings=m*12*0.7;
+  const grantUpfront=Math.round((1-S.grantPct/100)*S.grantTotal);
+  const effectiveUpfront=S.grantName==='None'?Math.round(annualSavings*0.3):grantUpfront;
   const e=id=>document.getElementById(id);
   if(e('calc-monthly'))e('calc-monthly').textContent='$'+m.toLocaleString();
   if(e('calc-annual'))e('calc-annual').textContent='$'+(m*12).toLocaleString();
-  if(e('calc-roi'))e('calc-roi').textContent=Math.round(((m*12*0.7)-3000)/3000*100)+'%';
+  if(e('calc-upfront'))e('calc-upfront').textContent='$'+effectiveUpfront.toLocaleString();
+  if(e('calc-grant-note'))e('calc-grant-note').textContent=S.grantName==='None'?'30% of annual savings':`${S.grantName}: ${S.grantPct}% funded`;
+  if(e('calc-roi')){
+    const roi=effectiveUpfront>0?Math.round((annualSavings-effectiveUpfront)/effectiveUpfront*100):null;
+    e('calc-roi').textContent=roi!==null?roi+'%':'—';
+  }
 }
 
 // ==================== INIT ====================
