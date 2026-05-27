@@ -1,0 +1,536 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <meta http-equiv="Content-Style-Type" content="text/css">
+  <title></title>
+  <meta name="Generator" content="Cocoa HTML Writer">
+  <meta name="CocoaVersion" content="2575.7">
+  <style type="text/css">
+    p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica}
+    p.p2 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica; min-height: 14.0px}
+  </style>
+</head>
+<body>
+<p class="p1">import React, { useState } from 'react';</p>
+<p class="p1">import { FileText, FolderOpen, Table2, GitMerge, ChevronRight, Activity, Loader2 } from 'lucide-react';</p>
+<p class="p2"><br></p>
+<p class="p1">export default function App() {</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const [step, setStep] = useState('interview');</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const [activeTab, setActiveTab] = useState('audit');</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const [apiResults, setApiResults] = useState(null);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const [error, setError] = useState(null);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const [formData, setFormData] = useState({</p>
+<p class="p1"><span class="Apple-converted-space">    </span>companyName: 'Acme Corp',</p>
+<p class="p1"><span class="Apple-converted-space">    </span>services: 'B2B Consulting',</p>
+<p class="p1"><span class="Apple-converted-space">    </span>teamSize: '10',</p>
+<p class="p1"><span class="Apple-converted-space">    </span>tools: 'HubSpot, Slack, Google Docs',</p>
+<p class="p1"><span class="Apple-converted-space">    </span>bottleneck: 'Manually copying lead data from emails into HubSpot and drafting custom follow-ups.'</p>
+<p class="p1"><span class="Apple-converted-space">  </span>});</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>const handleInputChange = (e) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>setFormData({ ...formData, [e.target.name]: e.target.value });</p>
+<p class="p1"><span class="Apple-converted-space">  </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>const generateDashboard = async () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>setStep('loading');</p>
+<p class="p1"><span class="Apple-converted-space">    </span>setError(null);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>const apiKey = "";</p>
+<p class="p2"><span class="Apple-converted-space">    </span></p>
+<p class="p1"><span class="Apple-converted-space">    </span>// Explicitly instructed the LLM on how to handle the Markdown string inside JSON</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const prompt = `Act as an AI Business Systems Architect.</p>
+<p class="p1">Analyze the following business context:</p>
+<p class="p1">Company Name: ${formData.companyName}</p>
+<p class="p1">Core Services: ${formData.services}</p>
+<p class="p1">Team Size: ${formData.teamSize}</p>
+<p class="p1">Tech Stack: ${formData.tools}</p>
+<p class="p1">Biggest Manual Bottleneck: ${formData.bottleneck}</p>
+<p class="p2"><br></p>
+<p class="p1">Output a structured JSON response exactly matching the schema.</p>
+<p class="p1">CRITICAL INSTRUCTION FOR 'claudeMd' FIELD:<span class="Apple-converted-space"> </span></p>
+<p class="p1">Write a comprehensive 150-250 word Markdown document and store it as a single string. You MUST use literal '\\n' for line breaks. You MUST include these sections formatted with markdown headers (##): What We Do, Team, Voice and Tone, Tools, Core Processes. Elaborate and invent realistic details based on the provided context to fill out the document. Do not leave this empty.</p>
+<p class="p1">CRITICAL INSTRUCTION FOR 'folders' FIELD:</p>
+<p class="p1">Generate realistic file names and short statuses for each of the 4 directories. IMPORTANT: Files in the 'skills' and 'automations' arrays should mostly have statuses like "Proposed", "To Build", or "Pending" since these are net-new architectures being suggested.`;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>const schema = {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>type: "OBJECT",</p>
+<p class="p1"><span class="Apple-converted-space">      </span>properties: {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>audit: {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>type: "ARRAY",</p>
+<p class="p1"><span class="Apple-converted-space">          </span>items: {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>type: "OBJECT",</p>
+<p class="p1"><span class="Apple-converted-space">            </span>properties: {</p>
+<p class="p1"><span class="Apple-converted-space">              </span>id: { type: "INTEGER" },</p>
+<p class="p1"><span class="Apple-converted-space">              </span>automation: { type: "STRING" },</p>
+<p class="p1"><span class="Apple-converted-space">              </span>category: { type: "STRING" },</p>
+<p class="p1"><span class="Apple-converted-space">              </span>frequency: { type: "STRING" },</p>
+<p class="p1"><span class="Apple-converted-space">              </span>timeSaved: { type: "STRING" },</p>
+<p class="p1"><span class="Apple-converted-space">              </span>complexity: { type: "STRING" }</p>
+<p class="p1"><span class="Apple-converted-space">            </span>}</p>
+<p class="p1"><span class="Apple-converted-space">          </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>},</p>
+<p class="p1"><span class="Apple-converted-space">        </span>auditSummary: { type: "STRING" },</p>
+<p class="p1"><span class="Apple-converted-space">        </span>explore: {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>type: "OBJECT",</p>
+<p class="p1"><span class="Apple-converted-space">          </span>properties: {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>title: { type: "STRING" },</p>
+<p class="p1"><span class="Apple-converted-space">            </span>step1: { type: "STRING" },</p>
+<p class="p1"><span class="Apple-converted-space">            </span>step2: { type: "STRING" },</p>
+<p class="p1"><span class="Apple-converted-space">            </span>step3: { type: "STRING" },</p>
+<p class="p1"><span class="Apple-converted-space">            </span>step4: { type: "STRING" },</p>
+<p class="p1"><span class="Apple-converted-space">            </span>step5: { type: "STRING" },</p>
+<p class="p1"><span class="Apple-converted-space">            </span>questions: { type: "ARRAY", items: { type: "STRING" } }</p>
+<p class="p1"><span class="Apple-converted-space">          </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>},</p>
+<p class="p1"><span class="Apple-converted-space">        </span>claudeMd: {<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">          </span>type: "STRING",</p>
+<p class="p1"><span class="Apple-converted-space">          </span>description: "A complete markdown document (at least 150 words) formatted with \\n for newlines. Must include sections for What We Do, Team, Voice and Tone, Tools, Core Processes."</p>
+<p class="p1"><span class="Apple-converted-space">        </span>},</p>
+<p class="p1"><span class="Apple-converted-space">        </span>folders: {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>type: "OBJECT",</p>
+<p class="p1"><span class="Apple-converted-space">          </span>properties: {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>context: { type: "ARRAY", items: { type: "OBJECT", properties: { name: { type: "STRING" }, status: { type: "STRING" } } } },</p>
+<p class="p1"><span class="Apple-converted-space">            </span>data: { type: "ARRAY", items: { type: "OBJECT", properties: { name: { type: "STRING" }, status: { type: "STRING" } } } },</p>
+<p class="p1"><span class="Apple-converted-space">            </span>skills: { type: "ARRAY", items: { type: "OBJECT", properties: { name: { type: "STRING" }, status: { type: "STRING" } } } },</p>
+<p class="p1"><span class="Apple-converted-space">            </span>automations: { type: "ARRAY", items: { type: "OBJECT", properties: { name: { type: "STRING" }, status: { type: "STRING" } } } }</p>
+<p class="p1"><span class="Apple-converted-space">          </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const payload = {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>contents: [{ parts: [{ text: prompt }] }],</p>
+<p class="p1"><span class="Apple-converted-space">      </span>generationConfig: { responseMimeType: "application/json", responseSchema: schema }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>const delays = [1000, 2000, 4000, 8000, 16000];</p>
+<p class="p1"><span class="Apple-converted-space">    </span>for (let i = 0; i &lt; 6; i++) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>try {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (!res.ok) throw new Error(`API Error: ${res.status}`);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const data = await res.json();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const resultText = data.candidates?.[0]?.content?.parts?.[0]?.text;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (resultText) {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>setApiResults(JSON.parse(resultText));</p>
+<p class="p1"><span class="Apple-converted-space">          </span>setStep('dashboard');</p>
+<p class="p1"><span class="Apple-converted-space">          </span>return;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>} catch (err) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (i === 5) {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>setError("Failed to generate architecture. Please try again.");</p>
+<p class="p1"><span class="Apple-converted-space">          </span>setStep('interview');</p>
+<p class="p1"><span class="Apple-converted-space">          </span>return;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>await new Promise(resolve =&gt; setTimeout(resolve, delays[i]));</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>// Smart fallback in case the LLM still returns an empty string or undefined</p>
+<p class="p1"><span class="Apple-converted-space">  </span>let displayClaudeMd = apiResults?.claudeMd || '';</p>
+<p class="p1"><span class="Apple-converted-space">  </span>displayClaudeMd = displayClaudeMd.replace(/^```(markdown)?\n/i, '').replace(/\n```$/i, '').trim();</p>
+<p class="p1"><span class="Apple-converted-space">  </span>displayClaudeMd = displayClaudeMd.replace(/\\n/g, '\n'); // Fix escaped literal newlines</p>
+<p class="p2"><span class="Apple-converted-space">  </span></p>
+<p class="p1"><span class="Apple-converted-space">  </span>if (apiResults &amp;&amp; !displayClaudeMd) {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>displayClaudeMd = `## What We Do\n${formData.companyName} provides ${formData.services} services. We partner with our clients to optimize operations, streamline delivery, and drive measurable revenue growth.\n\n## Team\nWe operate with a team of ${formData.teamSize} individuals. Our structure relies on high-agency operators who own distinct parts of our delivery pipeline and client relationships.\n\n## Voice and Tone\n- Professional and direct\n- Data-backed and authoritative\n- Not overly corporate (we avoid jargon like "synergy" or "circle back")\n\n## Tools\nOur operational technology stack relies on:\n${formData.tools.split(',').map(t =&gt; `- **${t.trim()}**`).join('\n')}\n\n## Core Processes\n### Primary Bottleneck Resolution\n*Current manual task:* ${formData.bottleneck}\n\n1. Receive initial inputs from client/lead.\n2. Extract relevant data fields.\n3. Route data into our core systems.\n4. Generate customized response/action items.\n5. Dispatch to appropriate team member or client.\n\n*Target: Fully automate steps 1-4 to recover operational capacity.*`;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>if (step === 'interview') {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>return (</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div className="min-h-screen bg-[#FAF6F1] flex items-center justify-center p-4 md:p-12 font-sans text-[#2F3034]"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div className="max-w-3xl w-full bg-white rounded-[40px] shadow-sm border border-[#E5E5E5] overflow-hidden p-8 md:p-16"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div className="mb-10"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;h1 className="text-[48px] md:text-[64px] font-bold leading-[1.05] tracking-tighter text-[#1A1A1A] mb-4"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>Architect your&lt;br /&gt;AI layer.</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/h1&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;p className="text-[#6B6D76] text-[20px] leading-relaxed max-w-xl"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>Tell us about your business. We'll map out your highest-leverage automation opportunities and generate the core architecture.</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div className="space-y-6"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;label className="block text-[14px] font-bold text-[#1A1A1A] mb-2 uppercase tracking-wide"&gt;Company Name&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;input type="text" name="companyName" value={formData.companyName} onChange={handleInputChange} className="w-full p-4 bg-[#F4F4F4] border-none rounded-[16px] focus:ring-2 focus:ring-[#FF3C00] transition-all outline-none text-[18px] text-[#1A1A1A] font-medium" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;label className="block text-[14px] font-bold text-[#1A1A1A] mb-2 uppercase tracking-wide"&gt;Core Services&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;input type="text" name="services" value={formData.services} onChange={handleInputChange} className="w-full p-4 bg-[#F4F4F4] border-none rounded-[16px] focus:ring-2 focus:ring-[#FF3C00] transition-all outline-none text-[18px] text-[#1A1A1A] font-medium" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div className="grid grid-cols-1 md:grid-cols-2 gap-6"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;label className="block text-[14px] font-bold text-[#1A1A1A] mb-2 uppercase tracking-wide"&gt;Team Size&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;input type="text" name="teamSize" value={formData.teamSize} onChange={handleInputChange} className="w-full p-4 bg-[#F4F4F4] border-none rounded-[16px] focus:ring-2 focus:ring-[#FF3C00] transition-all outline-none text-[18px] text-[#1A1A1A] font-medium" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;label className="block text-[14px] font-bold text-[#1A1A1A] mb-2 uppercase tracking-wide"&gt;Tech Stack&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;input type="text" name="tools" value={formData.tools} onChange={handleInputChange} className="w-full p-4 bg-[#F4F4F4] border-none rounded-[16px] focus:ring-2 focus:ring-[#FF3C00] transition-all outline-none text-[18px] text-[#1A1A1A] font-medium" placeholder="e.g. Slack, HubSpot" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;label className="block text-[14px] font-bold text-[#1A1A1A] mb-2 uppercase tracking-wide"&gt;Biggest Manual Bottleneck&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;textarea name="bottleneck" value={formData.bottleneck} onChange={handleInputChange} rows={3} className="w-full p-4 bg-[#F4F4F4] border-none rounded-[16px] focus:ring-2 focus:ring-[#FF3C00] transition-all outline-none resize-none text-[18px] text-[#1A1A1A] font-medium leading-relaxed"&gt;&lt;/textarea&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>{error &amp;&amp; (</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;div className="p-4 bg-red-50 text-red-600 rounded-[16px] text-[15px] font-bold flex items-center gap-2"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div className="w-2 h-2 rounded-full bg-red-500"&gt;&lt;/div&gt;{error}</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>)}</p>
+<p class="p2"><span class="Apple-converted-space">            </span></p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div className="pt-6"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;button onClick={generateDashboard} className="w-full bg-[#FF3C00] hover:bg-[#E63500] text-white font-bold text-[20px] py-5 rounded-full transition-transform hover:scale-[1.02] flex justify-center items-center gap-2 tracking-tight"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>Generate Architecture</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;ChevronRight className="w-6 h-6" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>if (step === 'loading') {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>return (</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div className="min-h-screen bg-[#FAF6F1] flex flex-col items-center justify-center font-sans text-[#1A1A1A]"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;Loader2 className="w-16 h-16 animate-spin text-[#FF3C00] mb-8" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;h2 className="text-[48px] font-bold mb-4 tracking-tighter"&gt;Synthesizing...&lt;/h2&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;p className="text-[#6B6D76] text-[20px] font-medium"&gt;Building your custom business layer.&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>return (</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div className="min-h-screen bg-[#FAF6F1] text-[#1A1A1A] p-4 md:p-8 lg:p-12 font-sans selection:bg-[#FFB199]/50"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div className="max-w-[1400px] mx-auto flex flex-col h-full"&gt;</p>
+<p class="p2"><span class="Apple-converted-space">        </span></p>
+<p class="p1"><span class="Apple-converted-space">        </span>{/* Header Section */}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div className="flex flex-col items-center justify-center mb-12 text-center relative"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;h1 className="text-[56px] md:text-[80px] font-bold text-[#1A1A1A] leading-[1.0] tracking-tighter mb-4"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>{formData.companyName}</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/h1&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;p className="text-[#6B6D76] text-[24px] font-medium tracking-tight"&gt;Business Layer Architecture&lt;/p&gt;</p>
+<p class="p2"><span class="Apple-converted-space">          </span></p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;button onClick={() =&gt; setStep('interview')} className="absolute right-0 top-1/2 -translate-y-1/2 bg-[#1A1A1A] hover:bg-black text-white px-6 py-3 rounded-full text-[16px] font-bold transition-transform hover:scale-105 hidden md:block"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>Edit Context</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>{/* Tab Navigation */}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div className="flex flex-wrap justify-center gap-2 mb-12 w-full"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;TabButton active={activeTab === 'audit'} onClick={() =&gt; setActiveTab('audit')} label="Opportunity Audit" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;TabButton active={activeTab === 'explore'} onClick={() =&gt; setActiveTab('explore')} label="Workflow Scope" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;TabButton active={activeTab === 'claude'} onClick={() =&gt; setActiveTab('claude')} label="System Context" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;TabButton active={activeTab === 'folders'} onClick={() =&gt; setActiveTab('folders')} label="Directory Map" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>{/* Main Content Area */}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div className="flex-1 w-full pb-20"&gt;</p>
+<p class="p2"><span class="Apple-converted-space">          </span></p>
+<p class="p1"><span class="Apple-converted-space">          </span>{activeTab === 'audit' &amp;&amp; apiResults &amp;&amp; (</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div className="animate-in fade-in slide-in-from-bottom-4 duration-700 max-w-5xl mx-auto space-y-8"&gt;</p>
+<p class="p2"><span class="Apple-converted-space">              </span></p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;div className="bg-[#EBEBEB] rounded-[40px] p-8 md:p-12"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div className="mb-10"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;span className="text-[#6B6D76] text-[16px] font-bold tracking-widest uppercase mb-2 block"&gt;Priorities&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;h2 className="text-[#1A1A1A] font-bold text-[48px] tracking-tighter leading-tight"&gt;Highest Leverage&lt;br/&gt;Automations&lt;/h2&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                </span></p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div className="bg-white rounded-[32px] overflow-hidden shadow-sm"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;table className="w-full text-left border-collapse"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;thead&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                      </span>&lt;tr className="border-b border-[#E5E5E5] text-[#6B6D76] text-[14px] uppercase tracking-wider bg-white"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;th className="py-6 px-8 font-bold"&gt;Step&lt;/th&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;th className="py-6 px-8 font-bold"&gt;Automation&lt;/th&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;th className="py-6 px-8 font-bold hidden md:table-cell"&gt;Category&lt;/th&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;th className="py-6 px-8 font-bold"&gt;Time Saved&lt;/th&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                      </span>&lt;/tr&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;/thead&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;tbody className="text-[18px] text-[#1A1A1A] font-medium"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                      </span>{apiResults.audit.map((item, idx) =&gt; (</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;tr key={idx} className="border-b border-[#E5E5E5] last:border-none hover:bg-[#FAF6F1] transition-colors"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                          </span>&lt;td className="py-6 px-8 text-[#6B6D76]"&gt;{String(item.id || idx + 1).padStart(2, '0')}&lt;/td&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                          </span>&lt;td className="py-6 px-8 font-bold text-[20px] tracking-tight"&gt;{item.automation}&lt;/td&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                          </span>&lt;td className="py-6 px-8 text-[#6B6D76] hidden md:table-cell"&gt;{item.category}&lt;/td&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                          </span>&lt;td className="py-6 px-8"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>&lt;span className="text-[#FF3C00] font-bold bg-[#FF3C00]/10 px-4 py-2 rounded-full whitespace-nowrap inline-block"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                              </span>{item.timeSaved}</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                          </span>&lt;/td&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;/tr&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                      </span>))}</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;/tbody&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;/table&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;div className="bg-[#FFB199] rounded-[40px] md:rounded-[80px] p-10 md:p-16 flex flex-col md:flex-row items-center justify-between gap-12 text-[#1A1A1A]"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;span className="text-[#1A1A1A]/60 text-[16px] font-bold tracking-widest uppercase mb-4 block"&gt;Impact&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;h3 className="font-bold text-[32px] md:text-[40px] tracking-tighter leading-tight max-w-3xl"&gt;{apiResults.auditSummary}&lt;/h3&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div className="shrink-0 w-24 h-24 bg-white rounded-full flex items-center justify-center text-[#FF3C00] shadow-sm"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;Activity className="w-10 h-10" strokeWidth={2.5} /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>)}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">          </span>{activeTab === 'explore' &amp;&amp; apiResults &amp;&amp; (</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div className="animate-in fade-in slide-in-from-bottom-4 duration-700"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;div className="text-center mb-16"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;span className="text-[#FF3C00] text-[16px] uppercase tracking-widest font-bold mb-4 block"&gt;Deep Dive&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;h2 className="text-[#1A1A1A] font-bold text-[56px] md:text-[72px] leading-[1.0] tracking-tighter max-w-4xl mx-auto"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>{apiResults.explore.title}</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/h2&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">              </span>{/* Bento Box Grid inspired by Replit Agent 4 */}</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;div className="grid grid-cols-12 gap-6 max-w-7xl mx-auto"&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                </span></p>
+<p class="p1"><span class="Apple-converted-space">                </span>{/* Step 1: Trigger (Medium Gray) */}</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div className="col-span-12 md:col-span-5 bg-[#EBEBEB] rounded-[40px] p-10 flex flex-col justify-between min-h-[300px]"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;span className="text-[#6B6D76] text-[14px] uppercase tracking-wider font-bold mb-4 block"&gt;Step 01&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;h3 className="text-[40px] font-bold tracking-tighter leading-tight mb-4 text-[#1A1A1A]"&gt;Trigger Event&lt;/h3&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;p className="text-[20px] font-medium text-[#4A4B50] leading-relaxed"&gt;{apiResults.explore.step1}&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">                </span>{/* Step 2: Input (Large Peach Stadium) */}</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div className="col-span-12 md:col-span-7 bg-[#FFB199] rounded-[40px] md:rounded-[100px] p-10 md:px-16 flex flex-col justify-center min-h-[300px]"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;span className="text-[#1A1A1A]/60 text-[14px] uppercase tracking-wider font-bold mb-4 block"&gt;Step 02&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;h3 className="text-[48px] md:text-[56px] font-bold tracking-tighter leading-tight mb-4 text-[#1A1A1A]"&gt;Input Data&lt;/h3&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;p className="text-[22px] font-medium text-[#1A1A1A]/80 leading-relaxed max-w-xl"&gt;{apiResults.explore.step2}&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">                </span>{/* Step 3: Current Process (Dark Rectangle) */}</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div className="col-span-12 md:col-span-6 bg-[#1A1A1A] rounded-[40px] p-10 md:p-14 flex flex-col justify-between min-h-[350px]"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;span className="text-[#6B6D76] text-[14px] uppercase tracking-wider font-bold mb-4 block"&gt;Step 03&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;h3 className="text-[48px] font-bold tracking-tighter leading-tight mb-6 text-white"&gt;Current&lt;br/&gt;Process&lt;/h3&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;p className="text-[20px] font-medium text-[#A0A0A0] leading-relaxed"&gt;{apiResults.explore.step3}&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">                </span>{/* Step 4: Output Actions (Vibrant Orange Stadium) */}</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div className="col-span-12 md:col-span-6 bg-[#FF3C00] rounded-[40px] md:rounded-[100px] p-10 md:px-16 flex flex-col justify-center min-h-[350px]"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;span className="text-white/60 text-[14px] uppercase tracking-wider font-bold mb-4 block"&gt;Step 04&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;h3 className="text-[48px] md:text-[56px] font-bold tracking-tighter leading-tight mb-4 text-white"&gt;Output Action&lt;/h3&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;p className="text-[22px] font-medium text-white/90 leading-relaxed"&gt;{apiResults.explore.step4}&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">                </span>{/* Step 5: Exceptions (White Wide Card) */}</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div className="col-span-12 bg-white border border-[#E5E5E5] rounded-[40px] p-10 md:p-16 flex flex-col md:flex-row gap-10 items-start shadow-sm"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;div className="md:w-1/3 shrink-0"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;span className="text-[#FF3C00] text-[14px] uppercase tracking-wider font-bold mb-4 block"&gt;Step 05&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;h3 className="text-[40px] md:text-[48px] font-bold tracking-tighter leading-tight text-[#1A1A1A]"&gt;Exceptions&lt;br/&gt;&amp; Edge Cases&lt;/h3&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;div className="md:w-2/3 text-[22px] font-medium text-[#4A4B50] leading-relaxed"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;RenderMarkdown content={apiResults.explore.step5} /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">                </span>{/* Questions (Light Gray Wide Card) */}</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div className="col-span-12 bg-[#EBEBEB] rounded-[40px] p-10 md:p-16 mt-4"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;h3 className="text-[#1A1A1A] font-bold text-[32px] tracking-tighter mb-8 flex items-center gap-4"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;div className="w-4 h-4 rounded-full bg-[#FF3C00]"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>Clarifications required before build</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;/h3&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;div className="grid grid-cols-1 md:grid-cols-2 gap-6"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>{apiResults.explore.questions.map((q, i) =&gt; (</p>
+<p class="p1"><span class="Apple-converted-space">                      </span>&lt;div key={i} className="bg-white p-8 rounded-[24px] shadow-sm"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;span className="font-bold text-[#FF3C00] text-[24px] block mb-4"&gt;Q{i + 1}.&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;p className="text-[#1A1A1A] font-medium text-[20px] leading-relaxed"&gt;{q}&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>))}</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>)}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">          </span>{activeTab === 'claude' &amp;&amp; apiResults &amp;&amp; (</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div className="animate-in fade-in slide-in-from-bottom-4 duration-700 max-w-5xl mx-auto h-full flex flex-col"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;div className="mb-12 text-center"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;h2 className="text-[#1A1A1A] font-bold text-[56px] md:text-[72px] tracking-tighter mb-4 leading-none"&gt;The Brain&lt;/h2&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;p className="text-[#6B6D76] text-[24px] font-medium tracking-tight"&gt;The persistent context layer to be saved as `claude.md`.&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">              </span></p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;div className="bg-[#1A1A1A] rounded-[40px] p-10 md:p-16 flex-1 overflow-hidden flex flex-col shadow-xl"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div className="mb-10 pb-6 border-b border-[#333333] flex justify-between items-center"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;p className="text-[#A0A0A0] text-[16px] font-mono font-medium"&gt;{"&lt;!-- System Prompt Architecture --&gt;"}&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;p className="text-[#A0A0A0] text-[16px] font-mono font-medium"&gt;{"&lt;!-- Location: /context/claude.md --&gt;"}&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;div className="flex gap-3"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;div className="w-4 h-4 rounded-full bg-[#333333]"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;div className="w-4 h-4 rounded-full bg-[#333333]"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;div className="w-4 h-4 rounded-full bg-[#333333]"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                </span></p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div className="overflow-auto pr-4 custom-scrollbar"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>&lt;RenderMarkdown content={displayClaudeMd} dark={true} /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>)}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">          </span>{activeTab === 'folders' &amp;&amp; apiResults &amp;&amp; (</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div className="space-y-12 animate-in fade-in slide-in-from-bottom-4 duration-700 max-w-6xl mx-auto"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;div className="text-center mb-16"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;h2 className="text-[#1A1A1A] font-bold text-[56px] md:text-[72px] tracking-tighter mb-4 leading-none"&gt;System Directory&lt;/h2&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;p className="text-[#6B6D76] text-[24px] font-medium tracking-tight"&gt;The clean, platform-agnostic file structure for your AI layer.&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">              </span></p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;div className="grid grid-cols-1 md:grid-cols-2 gap-8"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;BentoFolder name="/context" desc="Your business context, docs, and rules." color="bg-[#EBEBEB]" textColor="text-[#1A1A1A]"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>{apiResults.folders.context?.map((f, i) =&gt; &lt;BentoFile key={i} name={f.name} status={f.status} dark={false}/&gt;)}</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/BentoFolder&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                </span></p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;BentoFolder name="/data" desc="Raw materials, inputs and outputs." color="bg-[#FFB199]" textColor="text-[#1A1A1A]"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>{apiResults.folders.data?.map((f, i) =&gt; &lt;BentoFile key={i} name={f.name} status={f.status} dark={false} /&gt;)}</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/BentoFolder&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                </span></p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;BentoFolder name="/skills" desc="Reusable AI prompt modules." color="bg-[#1A1A1A]" textColor="text-white"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>{apiResults.folders.skills?.map((f, i) =&gt; &lt;BentoFile key={i} name={f.name} status={f.status} dark={true} /&gt;)}</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/BentoFolder&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                </span></p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;BentoFolder name="/automations" desc="Live webhook and trigger files." color="bg-white border border-[#E5E5E5]" textColor="text-[#1A1A1A]"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                  </span>{apiResults.folders.automations?.map((f, i) =&gt; &lt;BentoFile key={i} name={f.name} status={f.status} dark={false}/&gt;)}</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/BentoFolder&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>)}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;style dangerouslySetInnerHTML={{__html: `</p>
+<p class="p1"><span class="Apple-converted-space">        </span>.custom-scrollbar::-webkit-scrollbar { width: 8px; }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>.custom-scrollbar::-webkit-scrollbar-track { background: transparent; }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>.custom-scrollbar::-webkit-scrollbar-thumb { background: #333333; border-radius: 10px; }</p>
+<p class="p1"><span class="Apple-converted-space">      </span>`}} /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>);</p>
+<p class="p1">}</p>
+<p class="p2"><br></p>
+<p class="p1">const TabButton = ({ active, onClick, label }) =&gt; (</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;button</p>
+<p class="p1"><span class="Apple-converted-space">    </span>onClick={onClick}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>className={`px-8 py-3 text-[18px] font-bold transition-all rounded-full ${</p>
+<p class="p1"><span class="Apple-converted-space">      </span>active<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">        </span>? 'bg-[#1A1A1A] text-white shadow-md'<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">        </span>: 'bg-white text-[#6B6D76] hover:bg-[#EBEBEB] hover:text-[#1A1A1A] border border-[#E5E5E5]'</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}`}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>{label}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/button&gt;</p>
+<p class="p1">);</p>
+<p class="p2"><br></p>
+<p class="p1">const BentoFolder = ({ name, desc, color, textColor, children }) =&gt; (</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;div className={`${color} rounded-[40px] p-10 flex flex-col min-h-[350px]`}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div className={`mb-8 pb-8 border-b ${textColor === 'text-white' ? 'border-[#333333]' : 'border-black/10'}`}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;h3 className={`${textColor} text-[36px] font-bold tracking-tighter mb-2 flex items-center gap-3`}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;FolderOpen className="w-8 h-8" strokeWidth={2.5} /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>{name}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/h3&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;p className={`${textColor === 'text-white' ? 'text-[#A0A0A0]' : 'text-[#1A1A1A]/70'} text-[18px] font-medium`}&gt;{desc}&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div className="space-y-4 flex-1"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>{children}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
+<p class="p1">);</p>
+<p class="p2"><br></p>
+<p class="p1">const BentoFile = ({ name, status, dark }) =&gt; (</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;div className={`flex flex-col p-4 rounded-[16px] ${dark ? 'bg-[#2A2A2A]' : 'bg-white/50 backdrop-blur-sm'}`}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div className={`flex items-center gap-3 text-[18px] font-bold tracking-tight ${dark ? 'text-white' : 'text-[#1A1A1A]'}`}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;FileText className={`w-5 h-5 ${dark ? 'text-[#A0A0A0]' : 'text-[#6B6D76]'}`} strokeWidth={2.5} /&gt;<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">      </span>{name}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>{status &amp;&amp; (</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div className="pl-8 mt-1"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;span className={`text-[13px] uppercase tracking-wider font-bold ${dark ? 'text-[#FFB199]' : 'text-[#FF3C00]'}`}&gt;{status}&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>)}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
+<p class="p1">);</p>
+<p class="p2"><br></p>
+<p class="p1">const RenderMarkdown = ({ content, dark = false }) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">  </span>if (!content) return null;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>// Ensure escaped newlines are properly parsed before splitting</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const normalizedContent = content.replace(/\\n/g, '\n');</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const lines = normalizedContent.split('\n');</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const elements = [];</p>
+<p class="p1"><span class="Apple-converted-space">  </span>let listItems = [];</p>
+<p class="p1"><span class="Apple-converted-space">  </span>let isOrdered = false;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>const hColor = dark ? 'text-white' : 'text-[#1A1A1A]';</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const hAccent = dark ? 'text-[#FFB199]' : 'text-[#FF3C00]';</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const pColor = dark ? 'text-[#E0E0E0]' : 'text-[#4A4B50]';</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const strongColor = dark ? 'text-white' : 'text-[#1A1A1A]';</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const borderColor = dark ? 'border-[#333333]' : 'border-[#E5E5E5]';</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>const flushList = () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if (listItems.length &gt; 0) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (isOrdered) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>elements.push(&lt;ol key={`ol-${elements.length}`} className="list-decimal pl-6 mb-6 space-y-2"&gt;{listItems}&lt;/ol&gt;);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>} else {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>elements.push(&lt;ul key={`ul-${elements.length}`} className="list-disc pl-6 mb-6 space-y-2"&gt;{listItems}&lt;/ul&gt;);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>listItems = [];</p>
+<p class="p1"><span class="Apple-converted-space">      </span>isOrdered = false;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>const parseInlineFormatting = (text) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const parts = text.split(/(\*\*.*?\*\*|\*.*?\*|`.*?`)/g);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>return parts.map((part, i) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (part.startsWith('**') &amp;&amp; part.endsWith('**')) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>return &lt;strong key={i} className={`font-bold ${strongColor}`}&gt;{part.slice(2, -2)}&lt;/strong&gt;;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (part.startsWith('*') &amp;&amp; part.endsWith('*')) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>return &lt;em key={i} className="italic opacity-90"&gt;{part.slice(1, -1)}&lt;/em&gt;;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (part.startsWith('`') &amp;&amp; part.endsWith('`')) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>return &lt;code key={i} className={`font-mono text-[14px] px-1.5 py-0.5 rounded ${dark ? 'bg-[#333333] text-[#FFB199]' : 'bg-[#EBEBEB] text-[#FF3C00]'}`}&gt;{part.slice(1, -1)}&lt;/code&gt;;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>return part;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>});</p>
+<p class="p1"><span class="Apple-converted-space">  </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>lines.forEach((line, index) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const trimmedLine = line.trim();</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>if (trimmedLine.startsWith('### ')) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>flushList();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>elements.push(&lt;h3 key={index} className={`text-[20px] md:text-[22px] font-bold ${hColor} mt-8 mb-3 tracking-tight leading-snug`}&gt;{parseInlineFormatting(trimmedLine.replace('### ', ''))}&lt;/h3&gt;);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>} else if (trimmedLine.startsWith('## ')) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>flushList();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>elements.push(&lt;h2 key={index} className={`text-[24px] md:text-[28px] font-bold ${hAccent} mt-10 mb-4 tracking-tight leading-snug border-b ${borderColor} pb-3`}&gt;{parseInlineFormatting(trimmedLine.replace('## ', ''))}&lt;/h2&gt;);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>} else if (trimmedLine.startsWith('# ')) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>flushList();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>elements.push(&lt;h1 key={index} className={`text-[32px] md:text-[36px] font-bold ${hColor} mt-10 mb-5 tracking-tight leading-snug`}&gt;{parseInlineFormatting(trimmedLine.replace('# ', ''))}&lt;/h1&gt;);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>} else if (trimmedLine.startsWith('- ') || trimmedLine.startsWith('* ')) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (isOrdered) flushList();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>listItems.push(&lt;li key={index} className={`${pColor} text-[16px] md:text-[17px] font-normal leading-relaxed`}&gt;{parseInlineFormatting(trimmedLine.substring(2))}&lt;/li&gt;);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>} else if (trimmedLine.match(/^\d+\.\s/)) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (!isOrdered &amp;&amp; listItems.length &gt; 0) flushList();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>isOrdered = true;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>listItems.push(&lt;li key={index} className={`${pColor} text-[16px] md:text-[17px] font-normal leading-relaxed`}&gt;{parseInlineFormatting(trimmedLine.replace(/^\d+\.\s/, ''))}&lt;/li&gt;);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>} else if (trimmedLine === '') {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>flushList();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>} else {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>flushList();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>elements.push(&lt;p key={index} className={`${pColor} text-[16px] md:text-[17px] font-normal leading-relaxed mb-5`}&gt;{parseInlineFormatting(trimmedLine)}&lt;/p&gt;);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>});</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>flushList();</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>return &lt;div&gt;{elements}&lt;/div&gt;;</p>
+<p class="p1">};</p>
+</body>
+</html>
